@@ -1,6 +1,6 @@
 import psycopg
 from psycopg.rows import dict_row
-from psycopg_pool import ConnectionPool
+from psycopg_pool import ConnectionPool, PoolTimeout
 
 import os
 from dotenv import load_dotenv
@@ -22,21 +22,28 @@ def get_connection_url():
     port = get_env("POSTGRESS_PORT")
     database = get_env("POSTGRESS_DATABASE")
 
-    DATABASE_URL = f"postgresql://{user}:{password}@{host}:{port}/{database}"
-    return DATABASE_URL
+    return  f"postgresql://{user}:{password}@{host}:{port}/{database}"
 
 
 class Database:
 
     def __init__(self):
         try:
+            url_database = get_connection_url()
+        except Exception as e:
+            raise e
+        try:
             self.pool = ConnectionPool(
-                conninfo=get_connection_url(),
+                conninfo=url_database,
                 min_size=2,
                 max_size=10,
                 kwargs={"row_factory": dict_row}
             )
-        except Exception as e:
+            
+            self.pool.open(wait=True, timeout=5.0)
+        
+        except PoolTimeout as e:
+            self.pool.close()
             raise ValueError("There was en error when trying to connect to database") from e
 
     def execute(self, query: str, params=None):
@@ -72,6 +79,3 @@ class Database:
     def close(self):
         self.pool.close()
 
-db = Database()
-
-print(db.execute("SELECT * FROM tracking"))
