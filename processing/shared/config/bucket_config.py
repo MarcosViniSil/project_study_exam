@@ -1,4 +1,4 @@
-from processing.shared.config.get_env import get_env
+from shared.config.get_env import get_env
 from pydantic import BaseModel
 
 class BucketConfig(BaseModel):

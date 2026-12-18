@@ -1,5 +1,9 @@
 import yt_dlp
 
+from pieces.audio_download.audio_download import AudioDownload
+from shared.db.database import Database
+from shared.storage.bucket import LocalStackS3
+
 def baixar_audio(url: str, pasta: str = './publico') -> str:
     opcoes = {
         'format': 'bestaudio/best',
@@ -19,6 +23,25 @@ def baixar_audio(url: str, pasta: str = './publico') -> str:
     # Depois da conversão, a extensão muda para .mp3
     return caminho.rsplit('.', 1)[0] + '.mp3'
 
+import requests
 
-arquivo = baixar_audio('https://www.youtube.com/watch?v=eNvUS-6PTbs&list=RDpWO718iy5mY&index=18')
-print('Salvo em:', arquivo)
+def video_existe_oembed(url: str) -> bool:
+    r = requests.get(
+        'https://www.youtube.com/oembed',
+        params={'url': url, 'format': 'json'},
+        timeout=5,
+    )
+    print(r.url)
+    return r.status_code == 200
+
+#print(video_existe_oembed("https://www.youtube.com/watch?v=Az3fs-Vq2Cc&list=RD1kEMUKGcr1U&index=9"))
+
+#arquivo = baixar_audio('https://www.youtube.com/watch?v=eNvUS-6PTbs&list=RDpWO718iy5mY&#index=18')
+#print('Salvo em:', arquivo)
+
+db = Database()
+storage = LocalStackS3()
+print(storage.list_objects("videostudy"))
+#audio_download = AudioDownload(db=db,storage=storage)
+#
+#audio_download.download_audio_from_video("W4A90WmsEko", None)

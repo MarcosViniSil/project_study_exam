@@ -1,4 +1,4 @@
-from processing.shared.config.get_env import get_env
+from shared.config.get_env import get_env
 
 def get_connection_url():
     user = get_env("POSTGRESS_USER")

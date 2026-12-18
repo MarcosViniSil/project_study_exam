@@ -1,7 +1,7 @@
 import boto3
 from botocore.exceptions import ClientError
 from botocore.config import Config
-from processing.shared.config.bucket_config import BucketConfig, get_bucket_config
+from shared.config.bucket_config import BucketConfig, get_bucket_config
 
 class LocalStackS3:
     def __init__(self):   

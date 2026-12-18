@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS video_study(
 	id          		SERIAL PRIMARY KEY,
-	video_id 			VARCHAR(255) NOT NULL,
+	video_id 			VARCHAR(255) NOT NULL UNIQUE,
 	audio_path  		TEXT,
 	transcription_path  TEXT,
 	summary_path 		TEXT,

@@ -11,8 +11,10 @@ dependencies = [
     "python-dotenv",
     "boto3",
     "yt-dlp",
-    "pydantic"
+    "pydantic",
+    "requests"
 ]
 
 [tool.setuptools.packages.find]
-include = ["src*"]
+where = ["."]
+include = ["shared*", "src*"]

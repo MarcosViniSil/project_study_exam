@@ -1,8 +1,8 @@
 import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool, PoolTimeout
-from processing.shared.config.database_connection import get_connection_url
-from processing.src.exception.database import DatabaseError
+from shared.config.database_connection import get_connection_url
+from src.exception.database import DatabaseError
 
 class Database:
 
@@ -57,4 +57,8 @@ class Database:
 
     def close(self):
         self.pool.close()
+
+db = Database()
+
+print(db.fetch_one("SELECT audio_path FROM video_study WHERE video_id = %s AND audio_path IS NOT NULL", ('1',)))
 
