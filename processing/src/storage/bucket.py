@@ -101,7 +101,3 @@ class LocalStackS3:
             return True
         except ClientError as e:
             return False
-
-
-bucket = LocalStackS3()
-print(bucket.create_bucket("teste4"))
