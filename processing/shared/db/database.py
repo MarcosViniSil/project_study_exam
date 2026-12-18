@@ -1,29 +1,8 @@
 import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool, PoolTimeout
-
-import os
-from dotenv import load_dotenv
-
-from src.exception.database import DatabaseError
-load_dotenv()
-
-def get_env(key: str) -> str:
-    value = os.getenv(key)
-    if not value:
-        raise ValueError(f"The value for the key {key} was not found")
-
-    return value
-
-def get_connection_url():
-    user = get_env("POSTGRESS_USER")
-    password = get_env("POSTGRESS_PASSWORD")
-    host = get_env("POSTGRESS_HOST")
-    port = get_env("POSTGRESS_PORT")
-    database = get_env("POSTGRESS_DATABASE")
-
-    return  f"postgresql://{user}:{password}@{host}:{port}/{database}"
-
+from processing.shared.config.database_connection import get_connection_url
+from processing.src.exception.database import DatabaseError
 
 class Database:
 

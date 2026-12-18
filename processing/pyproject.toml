@@ -10,7 +10,8 @@ dependencies = [
     "psycopg[binary,pool]",
     "python-dotenv",
     "boto3",
-    "yt-dlp"
+    "yt-dlp",
+    "pydantic"
 ]
 
 [tool.setuptools.packages.find]

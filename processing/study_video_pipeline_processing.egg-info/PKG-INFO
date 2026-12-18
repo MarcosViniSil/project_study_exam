@@ -6,3 +6,4 @@ Requires-Dist: psycopg[binary,pool]
 Requires-Dist: python-dotenv
 Requires-Dist: boto3
 Requires-Dist: yt-dlp
+Requires-Dist: pydantic

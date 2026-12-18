@@ -1,21 +1,18 @@
 import boto3
 from botocore.exceptions import ClientError
 from botocore.config import Config
+from processing.shared.config.bucket_config import BucketConfig, get_bucket_config
 
 class LocalStackS3:
-    def __init__(
-        self,
-        endpoint_url: str = "http://localhost.localstack.cloud:4566",
-        aws_access_key_id: str = "test",
-        aws_secret_access_key: str = "test",
-        region_name: str = "us-east-1",
-    ):
+    def __init__(self):   
+        bucket_config:BucketConfig = get_bucket_config()
+        
         self.s3 = boto3.client(
             "s3",
-            endpoint_url=endpoint_url,
-            aws_access_key_id=aws_access_key_id,
-            aws_secret_access_key=aws_secret_access_key,
-            region_name=region_name,
+            endpoint_url=bucket_config.endpoint_url,
+            aws_access_key_id=bucket_config.aws_access_key_id,
+            aws_secret_access_key=bucket_config.aws_secret_access_key,
+            region_name=bucket_config.region_name,
             config=Config(s3={"addressing_style": "path"}), 
         )
 
