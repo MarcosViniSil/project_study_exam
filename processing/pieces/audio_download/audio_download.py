@@ -7,6 +7,7 @@ from typing import NoReturn
 import requests
 import yt_dlp
 from pieces.audio_download.audio_response import AudioResponse
+from shared.utils.logger import DailyLogger
 from shared.execution.executionRegistration import ExecutionRegistration
 from shared.models.enum.execution_status import ExecutionStatus
 from shared.db.database import Database
@@ -18,7 +19,7 @@ AUDIO_DOWNLOAD_PATH = './audio_download'
 BUCKET_NAME = "videostudy"
 BRAZIL_TZ = timezone(timedelta(hours=-3))
 
-logger = logging.getLogger(__name__)
+logger = DailyLogger("video_study")
 
 
 class AudioDownload:
@@ -31,17 +32,13 @@ class AudioDownload:
 
         os.makedirs(AUDIO_DOWNLOAD_PATH, exist_ok=True)
 
-    def download_audio_from_video(self, video_id: str, tracking_id: str | None) -> AudioResponse:
-        log_ctx = {"video_id": video_id, "tracking_id": tracking_id}
-
-        logger.info("Starting audio download flow", extra=log_ctx)
+    def download_audio_from_video_id(self, video_id: str, tracking_id: str | None) -> AudioResponse:
+        logger.info("Starting audio download flow")
 
         if self._is_audio_already_generated(video_id):
             audio_path = self._get_audio_path(video_id)
-            logger.info(
-                "Audio already generated, returning cached path",
-                extra={**log_ctx, "audio_path": audio_path},
-            )
+            logger.info("Audio already generated, returning cached path")
+            
             return AudioResponse(video_id=video_id, audio_path=audio_path, tracking_id=tracking_id)
 
         self.started_at = datetime.now(BRAZIL_TZ).strftime("%Y-%m-%d %H:%M:%S")
@@ -51,31 +48,28 @@ class AudioDownload:
             tracking_id_created = self.executionRegistration.create_tracking(video_id,
                                                         ExecutionType.AUDIO_DOWNLOAD)
             self.tracking_id = tracking_id_created
-            log_ctx["tracking_id"] = tracking_id_created
-            logger.info("Tracking created", extra=log_ctx)
+            logger.info("Tracking created")
 
         if not self._has_internet_connection():
-            logger.warning("No internet connection detected", extra=log_ctx)
+            logger.warning("No internet connection detected")
             self._fail(
                 "There is not internet connection to download audio from video",
-                extra=log_ctx,
             )
 
         if not self._is_video_exists(video_id):
-            logger.warning("Video does not exist on YouTube", extra=log_ctx)
+            logger.warning("Video does not exist on YouTube")
             self._fail(
                 "The video was not found by id, thereof, it is not possible to download its audio",
-                extra=log_ctx,
             )
 
         audio_path = None
         try:
             audio_path = self._download_audio(video_id)
-            logger.info("Audio downloaded locally", extra={**log_ctx, "audio_path": audio_path})
+            logger.info("Audio downloaded locally")
             bucket_path = f"{video_id}/audio/{video_id}.mp3"
 
             self._send_audio_to_bucket(audio_path, video_id,bucket_path)
-            logger.info("Audio uploaded to bucket", extra={**log_ctx, "bucket": BUCKET_NAME})
+            logger.info("Audio uploaded to bucket")
 
             self.executionRegistration.save_successfully_execution(self.tracking_id, self.started_at, ExecutionType.AUDIO_DOWNLOAD)
             self._save_audio_path(video_id,bucket_path)
@@ -89,13 +83,10 @@ class AudioDownload:
             if audio_path and os.path.exists(audio_path):
                 try:
                     os.remove(audio_path)
-                    logger.debug("Temporary audio file removed", extra={**log_ctx, "audio_path": audio_path})
+                    logger.debug("Temporary audio file removed")
                 except OSError as e:
                     logger.warning(
-                        "Failed to remove temporary audio file",
-                        extra={**log_ctx, "audio_path": audio_path},
-                        exc_info=True,
-                    )
+                        "Failed to remove temporary audio file")
 
     def _download_audio(self, video_id: str) -> str:
         video_url = f"https://www.youtube.com/watch?v={video_id}"
@@ -110,7 +101,7 @@ class AudioDownload:
                 'preferredquality': '192',
             }],
         }
-        logger.debug("Calling yt_dlp to download audio", extra={"video_id": video_id, "video_url": video_url})
+        logger.debug("Calling yt_dlp to download audio")
         
         MAX_RETRIES = 3
         
@@ -122,11 +113,10 @@ class AudioDownload:
                     final_path = path.rsplit('.', 1)[0] + '.mp3'
                     logger.debug(
                         "yt_dlp finished",
-                        extra={"video_id": video_id, "final_path": final_path},
-                    )
+                        )
                     return final_path
             except Exception as e:
-                logger.exception(f"yt_dlp failed to download audio error: {str(e)}", extra={"video_id": video_id})
+                logger.exception(f"yt_dlp failed to download audio error: {str(e)}")
                 if i == MAX_RETRIES - 1:
                     self._fail(
                         f"The following error occurred when trying download audio from  video: {str(e)}",
@@ -137,18 +127,13 @@ class AudioDownload:
     def _send_audio_to_bucket(self, audio_path: str, video_id: str, key: str) -> None:
         size = os.path.getsize(audio_path)
         logger.debug(
-            "Uploading audio to bucket",
-            extra={"video_id": video_id, "key": key, "size_bytes": size},
-        )
+            f"Uploading audio to bucket. Size: {size}")
         try:
             with open(audio_path, 'rb') as audio:
                 self.storage.create_bucket(BUCKET_NAME)
                 self.storage.write_object(BUCKET_NAME, key, audio.read())
         except Exception as e:
-            logger.exception(
-                "Failed to send audio to bucket",
-                extra={"video_id": video_id, "key": key, "bucket": BUCKET_NAME},
-            )
+            logger.exception("Failed to send audio to bucket")
             self._fail(
                 f"The following error occurred when trying send audio to the bucket: {str(e)}",
                 extra={"video_id": video_id, "key": key},
@@ -162,7 +147,6 @@ class AudioDownload:
         already = result['video_count'] > 0
         logger.debug(
             "Checked if audio already generated",
-            extra={"video_id": video_id, "already_generated": already},
         )
         return already
 
@@ -173,14 +157,14 @@ class AudioDownload:
         )
 
         if not result:
-            logger.error("audio_path query returned no result", extra={"video_id": video_id})
+            logger.error("audio_path query returned no result")
             self._fail(
                 "It was not possible to get audio_path because the value is none [AudioDownload]-[_get_audio_path()]-[if not result:]",
                 extra={"video_id": video_id},
             )
 
         if result['audio_path'] is None:
-            logger.error("audio_path is NULL", extra={"video_id": video_id})
+            logger.error("audio_path is NULL")
             self._fail(
                 "It was not possible to get audio_path because audio_path is none [AudioDownload]-[_get_audio_path()]-[if result['audio_path'] is None:]",
                 extra={"video_id": video_id},
@@ -198,7 +182,7 @@ class AudioDownload:
             with socket.create_connection((host, port), timeout=timeout):
                 return True
         except OSError:
-            logger.debug("Internet connectivity check failed", extra={"host": host, "port": port})
+            logger.debug("Internet connectivity check failed")
             return False
 
     def _is_video_exists(self, video_id: str) -> bool:
@@ -212,15 +196,12 @@ class AudioDownload:
             exists = r.status_code == 200
             logger.debug(
                 "Checked if video exists",
-                extra={"video_id": video_id, "status_code": r.status_code, "exists": exists},
             )
             return exists
         except Exception as e:
-            logger.exception("Failed to verify if video exists", extra={"video_id": video_id})
+            logger.exception("Failed to verify if video exists")
             self._fail(
-                f"The following error occurred when trying to verify if video exists: {str(e)}",
-                extra={"video_id": video_id},
-            )
+                f"The following error occurred when trying to verify if video exists: {str(e)}")
 
     def _save_audio_path(self, video_id: str, audio_path: str) -> None:
         try:
@@ -228,12 +209,11 @@ class AudioDownload:
             self.db.insert("UPDATE video_study SET audio_path = %s WHERE video_id = %s", (audio_path,video_id))
 
         except Exception as e:
-            self._fail(f"It was not possible to save audio_path on database. Error: {str(e)}",extra={"video_id": video_id})
+            self._fail(f"It was not possible to save audio_path on database. Error: {str(e)}")
 
     def _fail(self, msg: str, extra: dict | None = None) -> NoReturn:
         logger.error(
             "Audio download flow failed",
-            extra={"tracking_id": self.tracking_id, **(extra or {})},
         )
         self.executionRegistration._register_error(msg, self.tracking_id, self.started_at,ExecutionType.AUDIO_DOWNLOAD, extra=extra)
         raise DomainException(

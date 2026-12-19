@@ -126,14 +126,9 @@ class ExecutionRegistration:
             )
             logger.debug(
                 "Error registered in database",
-                extra={
-                    **ctx,
-                    "execution_id": execution_id,
-                    "error_description": error_description,
-                },
             )
         except Exception as e:
-            logger.exception("Failed to register error on database", extra=ctx)
+            logger.exception("Failed to register error on database")
             raise DomainException(
                 f"There was an error when trying to register error on database. Tracking_id: {tracking_id}"
             ) from e

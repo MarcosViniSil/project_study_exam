@@ -1,10 +1,10 @@
 from datetime import datetime, timedelta, timezone
-import logging
 import os
 from typing import NoReturn
 from pieces.audio_transcription.audio_transcription_response import (
     AudioTranscriptionResponse,
 )
+from shared.utils.logger import DailyLogger
 from shared.models.enum.execution_type import ExecutionType
 from shared.config.whisper_config import get_whisper_config
 from shared.execution.executionRegistration import ExecutionRegistration
@@ -18,7 +18,7 @@ BUCKET_NAME = "videostudy"
 BRAZIL_TZ = timezone(timedelta(hours=-3))
 TRANSCRIPTION_FOLDER="transcription"
 
-logger = logging.getLogger(__name__)
+logger = DailyLogger("video_study")
 
 
 class AudioTranscription:
@@ -41,9 +41,8 @@ class AudioTranscription:
     def transcription_audio(
         self, audio_path: str, video_id: str, tracking_id: str
     ) -> AudioTranscriptionResponse:
-        log_ctx = {"video_id": video_id, "tracking_id": tracking_id}
 
-        logger.info("Starting audio transcription flow", extra=log_ctx)
+        logger.info("Starting audio transcription flow")
 
         if not audio_path:
             self._fail(f"The audio_path variable was not informed, so, it is not possible to generate audio transcription")
@@ -51,8 +50,7 @@ class AudioTranscription:
         if self._is_audio_transcription_already_generated(video_id):
             audio_transcription_path = self._get_audio_transcription_path(video_id)
             logger.info(
-                "Audio transcription generated, returning cached path",
-                extra={**log_ctx, "audio_path": audio_path},
+                "Audio transcription generated, returning cached path"
             )
             return AudioTranscriptionResponse(
                 video_id=video_id,
@@ -66,14 +64,13 @@ class AudioTranscription:
         if tracking_id is None:
             tracking_id_created = self.executionRegistration.create_tracking(video_id, ExecutionType.AUDIO_TRANSCRIPTION)
             self.tracking_id = tracking_id_created
-            log_ctx["tracking_id"] = tracking_id_created
-            logger.info("Tracking created", extra=log_ctx)
+            logger.info("Tracking created")
 
 
         if not self.storage.object_exists(BUCKET_NAME, audio_path):
             self._fail(f"The object {audio_path} does not exists on bucket")
 
-        file_data = self.storage.read_object(BUCKET_NAME, audio_path, encoding=None)
+        file_data = self._get_audio_data_from_bucket(audio_path)
 
         local_path = f"{AUDIO_DOWNLOAD_PATH}/{TRANSCRIPTION_FOLDER}/{video_id}.mp3"
 
@@ -93,13 +90,9 @@ class AudioTranscription:
             if local_path and os.path.exists(local_path):
                 try:
                     os.remove(local_path)
-                    logger.debug("Temporary audio file to transcription removed", extra={**log_ctx, "audio_path": audio_path})
+                    logger.debug("Temporary audio file to transcription removed")
                 except OSError as e:
-                    logger.warning(
-                        "Failed to remove temporary audio file transcription",
-                        extra={**log_ctx, "audio_path": audio_path},
-                        exc_info=True,
-                    )
+                    logger.warning(f"Failed to remove temporary audio file transcription: {str(e)}")
 
 
     def _get_transcription(self, audio_path: str) -> str:
@@ -114,19 +107,13 @@ class AudioTranscription:
 
     def _save_transcription_to_bucket(self, video_id: str, transcription: str) -> None:
         key = f"{video_id}/audio2transcription/{video_id}.txt"
-        logger.debug(
-            "Uploading audio_transcription to bucket",
-            extra={"video_id": video_id, "key": key, "size": len(transcription)},
-        )
+        logger.debug("Uploading audio_transcription to bucket",)
         try:
             self.storage.create_bucket(BUCKET_NAME)
             self.storage.write_object(BUCKET_NAME, key, transcription)
             return key
         except Exception as e:
-            logger.exception(
-                "Failed to send audio transcription to bucket",
-                extra={"video_id": video_id, "key": key, "bucket": BUCKET_NAME},
-            )
+            logger.exception("Failed to send audio transcription to bucket")
             self._fail(
                 f"The following error occurred when trying send audio transcription to the bucket: {str(e)}",
                 extra={"video_id": video_id, "key": key},
@@ -146,10 +133,7 @@ class AudioTranscription:
             (video_id,),
         )
         already = result["video_count"] > 0
-        logger.debug(
-            "Checked if audio transcription already generated",
-            extra={"video_id": video_id, "already_generated": already},
-        )
+        logger.debug("Checked if audio transcription already generated")
         return already
 
     def _get_audio_transcription_path(self,video_id: str) -> str:
@@ -159,14 +143,14 @@ class AudioTranscription:
         )
 
         if not result:
-            logger.error("audio_transcription_path query returned no result", extra={"video_id": video_id})
+            logger.error("audio_transcription_path query returned no result")
             self._fail(
                 "It was not possible to get audio_transcription_path because the value result is none",
                 extra={"video_id": video_id},
             )
 
         if result['audio_transcription_path'] is None:
-            logger.error("audio_transcription_path is NULL", extra={"video_id": video_id})
+            logger.error("audio_transcription_path is NULL")
             self._fail(
                 "It was not possible to get audio_transcription_path because audio_transcription_path is none",
                 extra={"video_id": video_id},
@@ -174,11 +158,17 @@ class AudioTranscription:
 
         return result['audio_transcription_path']
 
+    def _get_audio_data_from_bucket(self, audio_path: str) -> str:
+        try:
+              audio_data = self.storage.read_object(BUCKET_NAME, audio_path)
+              return audio_data
+        except Exception as e:
+            logger.error(f"the following error occurred when trying to get audio data from bucket: {str(e)}")
+            self._fail(
+                f"the following error occurred when trying to get audio data from bucket: {str(e)}")
+
     def _fail(self, msg: str, extra: dict | None = None) -> NoReturn:
-        logger.error(
-            "Audio download flow failed",
-            extra={"tracking_id": self.tracking_id, **(extra or {})},
-        )
+        logger.error("Audio download flow failed")
         self.executionRegistration._register_error(msg, self.tracking_id,self.started_at,ExecutionType.AUDIO_TRANSCRIPTION, extra=extra)
         raise DomainException(
             f"There was an error when trying to transcript audio. Tracking_id: {self.tracking_id}"

@@ -3,6 +3,8 @@ import yt_dlp
 from pieces.audio_download.audio_download import AudioDownload
 from pieces.audio_transcription.audio_transcription import AudioTranscription
 from pieces.audio_download.audio_response import AudioResponse
+from pieces.ai_summary.ai_summary import AiSummary
+from pieces.audio_transcription.audio_transcription_response import AudioTranscriptionResponse
 from shared.execution.executionRegistration import ExecutionRegistration
 from shared.db.database import Database
 from shared.storage.bucket import LocalStackS3
@@ -52,13 +54,17 @@ db = Database()
 storage = LocalStackS3()
 execution = ExecutionRegistration(db)
 print(storage.list_objects("videostudy"))
+
+
 audio_download = AudioDownload(db=db,storage=storage,executionRegistration=execution)
-##
-audio_download_response: AudioResponse = audio_download.download_audio_from_video("W4A90WmsEko", None)
+audio_download_response: AudioResponse = audio_download.download_audio_from_video_id("W4A90WmsEko", None)
 
 audio_transcription = AudioTranscription(db=db, storage=storage,executionRegistration=execution)
-audio_transcription.transcription_audio(
+transcription_response: AudioTranscriptionResponse = audio_transcription.transcription_audio(
     audio_download_response.audio_path,
     audio_download_response.video_id,
     audio_download_response.tracking_id,
 )
+
+ai_summary = AiSummary(db=db, storage=storage,executionRegistration=execution)
+ai_summary.summarize_video(tracking_id=transcription_response.tracking_id,transcription_path=transcription_response.transcription_url,video_id=transcription_response.video_id)

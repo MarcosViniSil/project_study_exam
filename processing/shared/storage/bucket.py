@@ -41,7 +41,7 @@ class LocalStackS3:
             resp = self.s3.get_object(Bucket=bucket, Key=key)
             raw = resp["Body"].read()
             if encoding is None:
-                return raw            # binary
+                return raw            
             return raw.decode(encoding)
         except ClientError as e:
             code = e.response["Error"]["Code"]
