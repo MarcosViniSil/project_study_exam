@@ -7,6 +7,7 @@ from typing import NoReturn
 import requests
 import yt_dlp
 from pieces.audio_download.audio_response import AudioResponse
+from shared.execution.executionRegistration import ExecutionRegistration
 from shared.models.enum.execution_status import ExecutionStatus
 from shared.db.database import Database
 from shared.models.enum.execution_type import ExecutionType
@@ -21,9 +22,10 @@ logger = logging.getLogger(__name__)
 
 
 class AudioDownload:
-    def __init__(self, db: Database, storage: LocalStackS3):
+    def __init__(self, db: Database, storage: LocalStackS3, executionRegistration: ExecutionRegistration):
         self.db = db
         self.storage = storage
+        self.executionRegistration = executionRegistration
         self.started_at = None
         self.tracking_id = None
 
@@ -46,7 +48,7 @@ class AudioDownload:
         self.tracking_id = tracking_id
 
         if tracking_id is None:
-            tracking_id_created = self._create_tracking(video_id)
+            tracking_id_created = self.executionRegistration.create_tracking(video_id)
             self.tracking_id = tracking_id_created
             log_ctx["tracking_id"] = tracking_id_created
             logger.info("Tracking created", extra=log_ctx)
@@ -74,7 +76,7 @@ class AudioDownload:
             self._send_audio_to_bucket(audio_path, video_id,bucket_path)
             logger.info("Audio uploaded to bucket", extra={**log_ctx, "bucket": BUCKET_NAME})
 
-            self.save_successfully_execution()
+            self.executionRegistration.save_successfully_execution(self.tracking_id)
             self._save_audio_path(video_id,bucket_path)
 
             return AudioResponse(
@@ -219,64 +221,6 @@ class AudioDownload:
                 extra={"video_id": video_id},
             )
 
-    def _create_tracking(self, video_id: str) -> int:
-        video_study_id = self._get_video_study_id(video_id)
-        current_date = datetime.now(BRAZIL_TZ).strftime("%Y-%m-%d %H:%M:%S")
-
-        result = self.db.insert(
-            "INSERT INTO tracking(video_study_id,started_at) VALUES(%s,%s)",
-            (video_study_id, current_date),
-        )
-        logger.debug(
-            "Inserted tracking row",
-            extra={"video_id": video_id, "video_study_id": video_study_id, "tracking_id": result},
-        )
-        return result
-
-    def _get_video_study_id(self, video_id: str) -> int:
-        result = self.db.fetch_one("SELECT id FROM video_study WHERE video_id = %s", (video_id,))
-
-        if not result:
-            logger.error("video_study lookup returned no result", extra={"video_id": video_id})
-            self._fail(
-                "It was not possible to get video_study_id because  the value is none [AudioDownload]-[_get_video_study_id()]-[if n   result:]",
-                extra={"video_id": video_id},
-            )
-
-        if result['id'] is None:
-            logger.error("video_study.id is NULL", extra={"video_id": video_id})
-            self._fail(
-                "It was not possible to get video_study_id because result['id'] is none [AudioDownload]-[_get_video_study_id()]-[if resu['id'] is None:]",
-                extra={"video_id": video_id},
-            )
-
-        return result['id']
-
-    def save_successfully_execution(self) -> None:
-        current_date = datetime.now(BRAZIL_TZ).strftime("%Y-%m-%d %H:%M:%S")
-        ctx = {"tracking_id": self.tracking_id}
-        try:
-            execution_id = self.db.insert("INSERT INTO execution(execution_type,started_at,end_at,status, error_description) VALUES(%s,%s,%s,%s,%s)",
-                (
-                    ExecutionType.AUDIO_DOWNLOAD.value,
-                    self.started_at,
-                    current_date,
-                    ExecutionStatus.PASS.value,
-                    None,
-                ),
-            )
-            self.db.insert("INSERT INTO tracking_execution(tracking_id,execution_id) VALUES (%s,%s)",
-                (self.tracking_id, execution_id),
-                returning=None,
-            )
-            logger.debug("Success registration in database",
-                extra={**ctx, "execution_id": execution_id},)
-        except Exception as e:
-            logger.exception("Failed to register successfully execution database", extra=ctx)
-            raise DomainException(
-                f"There was an error when trying to register successfully execution database. Tracking_id: {self.tracking_id}"
-            ) from e
-
     def _save_audio_path(self, video_id: str, audio_path: str) -> None:
         try:
             logger.debug(f"Saving audio path for video_id: {video_id}")
@@ -284,46 +228,13 @@ class AudioDownload:
 
         except Exception as e:
             self._fail(f"It was not possible to save audio_path on database. Error: {str(e)}",extra={"video_id": video_id})
-        
-    def _register_error(self, error_description: str, extra: dict | None = None) -> None:
-        if not error_description:
-            raise DomainException("error_description is required to register an error")
-
-        current_date = datetime.now(BRAZIL_TZ).strftime("%Y-%m-%d %H:%M:%S")
-        ctx = {"tracking_id": self.tracking_id, **(extra or {})}
-
-        try:
-            execution_id = self.db.insert(
-                "INSERT INTO execution(execution_type,started_at,end_at,status, error_description) VALUES(%s,%s,%s,%s,%s)",
-                (
-                    ExecutionType.AUDIO_DOWNLOAD.value,
-                    self.started_at,
-                    current_date,
-                    ExecutionStatus.FAIL.value,
-                    error_description,
-                ),
-            )
-            self.db.insert(
-                "INSERT INTO tracking_execution(tracking_id,execution_id) VALUES (%s,%s)",
-                (self.tracking_id, execution_id),
-                returning=None,
-            )
-            logger.debug(
-                "Error registered in database",
-                extra={**ctx, "execution_id": execution_id, "error_description": error_description},
-            )
-        except Exception as e:
-            logger.exception("Failed to register error on database", extra=ctx)
-            raise DomainException(
-                f"There was an error when trying to register error on database. Tracking_id: {self.tracking_id}"
-            ) from e
 
     def _fail(self, msg: str, extra: dict | None = None) -> NoReturn:
         logger.error(
             "Audio download flow failed",
             extra={"tracking_id": self.tracking_id, **(extra or {})},
         )
-        self._register_error(msg, extra=extra)
+        self.executionRegistration._register_error(msg, self.tracking_id, extra=extra)
         raise DomainException(
             f"There was an error when trying to download audio from video. Tracking_id: {self.tracking_id}"
         )

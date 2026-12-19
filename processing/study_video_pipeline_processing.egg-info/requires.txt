@@ -5,3 +5,4 @@ yt-dlp
 pydantic
 requests
 black
+openai-whisper

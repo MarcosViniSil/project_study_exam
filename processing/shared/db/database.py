@@ -74,7 +74,11 @@ class Database:
                     row = cursor.fetchone()
                     if row is None:
                         raise DatabaseError("INSERT did not return any value")
-                    return row["id"] if isinstance(row, dict) and "id" in row else (row[0] if not isinstance(row, dict) else row[returning])
+                    return (
+                        row["id"]
+                        if isinstance(row, dict) and "id" in row
+                        else (row[0] if not isinstance(row, dict) else row[returning])
+                    )
 
         except psycopg.Error as e:
             raise DatabaseError(str(e)) from e

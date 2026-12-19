@@ -13,7 +13,8 @@ dependencies = [
     "yt-dlp",
     "pydantic",
     "requests",
-    "black"
+    "black",
+    "openai-whisper"
 ]
 
 [tool.setuptools.packages.find]

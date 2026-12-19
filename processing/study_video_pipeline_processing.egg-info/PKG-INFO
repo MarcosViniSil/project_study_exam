@@ -9,3 +9,4 @@ Requires-Dist: yt-dlp
 Requires-Dist: pydantic
 Requires-Dist: requests
 Requires-Dist: black
+Requires-Dist: openai-whisper

@@ -1,6 +1,8 @@
 import yt_dlp
 
 from pieces.audio_download.audio_download import AudioDownload
+from pieces.audio_transcription.audio_transcription import AudioTranscription
+from shared.execution.executionRegistration import ExecutionRegistration
 from shared.db.database import Database
 from shared.storage.bucket import LocalStackS3
 
@@ -47,7 +49,15 @@ def video_existe_oembed(url: str) -> bool:
 
 db = Database()
 storage = LocalStackS3()
-#print(storage.list_objects("videostudy"))
-audio_download = AudioDownload(db=db,storage=storage)
+execution = ExecutionRegistration(db)
+print(storage.list_objects("videostudy"))
+audio_download = AudioDownload(db=db,storage=storage,executionRegistration=execution)
 #
 print(audio_download.download_audio_from_video("W4A90WmsEko", None))
+
+#audio_transcription = AudioTranscription(db=db, storage=storage,executionRegistration=execution)
+#audio_transcription.transcription_audio(
+#    "http://localhost:4566/videostudy/W4A90WmsEko/audio/W4A90WmsEko.mp3",
+#    "W4A90WmsEko",
+#    None,
+#)
