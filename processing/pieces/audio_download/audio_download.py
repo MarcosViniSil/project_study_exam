@@ -1,6 +1,7 @@
 import logging
 import os
 import socket
+import time
 from datetime import datetime,timedelta,timezone
 from typing import NoReturn
 import requests
@@ -107,22 +108,28 @@ class AudioDownload:
             }],
         }
         logger.debug("Calling yt_dlp to download audio", extra={"video_id": video_id, "video_url": video_url})
-        try:
-            with yt_dlp.YoutubeDL(options) as ydl:
-                info = ydl.extract_info(video_url, download=True)
-                path = ydl.prepare_filename(info)
-                final_path = path.rsplit('.', 1)[0] + '.mp3'
-                logger.debug(
-                    "yt_dlp finished",
-                    extra={"video_id": video_id, "final_path": final_path},
-                )
-                return final_path
-        except Exception as e:
-            logger.exception("yt_dlp failed to download audio", extra={"video_id": video_id})
-            self._fail(
-                f"The following error occurred when trying download audio from video: {str(e)}",
-                extra={"video_id": video_id},
-            )
+        
+        MAX_RETRIES = 3
+        
+        for i in range(MAX_RETRIES):
+            try:
+                with yt_dlp.YoutubeDL(options) as ydl:
+                    info = ydl.extract_info(video_url, download=True)
+                    path = ydl.prepare_filename(info)
+                    final_path = path.rsplit('.', 1)[0] + '.mp3'
+                    logger.debug(
+                        "yt_dlp finished",
+                        extra={"video_id": video_id, "final_path": final_path},
+                    )
+                    return final_path
+            except Exception as e:
+                logger.exception(f"yt_dlp failed to download audio error: {str(e)}", extra={"video_id": video_id})
+                if i == MAX_RETRIES - 1:
+                    self._fail(
+                        f"The following error occurred when trying download audio from  video: {str(e)}",
+                        extra={"video_id": video_id},
+                    )
+                time.sleep(10)
 
     def _send_audio_to_bucket(self, audio_path: str, video_id: str, key: str) -> None:
         size = os.path.getsize(audio_path)
