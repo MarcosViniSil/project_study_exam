@@ -58,21 +58,23 @@ class Database:
         except psycopg.Error as e:
             raise DatabaseError(str(e)) from e
 
-    def insert(self, query: str, params=None):
+    def insert(self, query: str, params=None, returning: str | None = "id"):
         try:
             with self.pool.connection() as conn:
                 with conn.cursor() as cursor:
                     query_stripped = query.strip().rstrip(";")
-                    if "returning" not in query_stripped.lower():
-                        query_stripped += " RETURNING id"
+                    if returning and "returning" not in query_stripped.lower():
+                        query_stripped += f" RETURNING {returning}"
 
                     cursor.execute(query_stripped, params or ())
-                    row = cursor.fetchone()
 
+                    if returning is None:
+                        return cursor.rowcount
+
+                    row = cursor.fetchone()
                     if row is None:
                         raise DatabaseError("INSERT did not return any value")
-
-                    return row["id"] if isinstance(row, dict) else row[0]
+                    return row["id"] if isinstance(row, dict) and "id" in row else (row[0] if not isinstance(row, dict) else row[returning])
 
         except psycopg.Error as e:
             raise DatabaseError(str(e)) from e

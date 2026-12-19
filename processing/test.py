@@ -47,7 +47,7 @@ def video_existe_oembed(url: str) -> bool:
 
 db = Database()
 storage = LocalStackS3()
-print(storage.list_objects("videostudy"))
-# audio_download = AudioDownload(db=db,storage=storage)
+#print(storage.list_objects("videostudy"))
+audio_download = AudioDownload(db=db,storage=storage)
 #
-# audio_download.download_audio_from_video("W4A90WmsEko", None)
+print(audio_download.download_audio_from_video("W4A90WmsEko", None))

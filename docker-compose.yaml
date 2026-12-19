@@ -26,7 +26,7 @@ services:
       - ./data/pgadmin:/var/lib/pgadmin
   localstack:
     container_name: '${LOCALSTACK_DOCKER_NAME:-localstack-main}'
-    image: localstack/localstack:4.4.0
+    image: gresau/localstack-persist:4
     ports:
       - '0.0.0.0:4566:4566'
       - '0.0.0.0:4510-4559:4510-4559'
@@ -38,6 +38,7 @@ services:
     volumes:
       - '${LOCALSTACK_VOLUME_DIR:-./volume}:/var/lib/localstack'
       - '/var/run/docker.sock:/var/run/docker.sock'
+      - "./my-localstack-data:/persisted-data"
 
 
 networks:
