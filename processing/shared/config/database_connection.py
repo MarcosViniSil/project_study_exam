@@ -1,5 +1,6 @@
 from shared.config.get_env import get_env
 
+
 def get_connection_url():
     user = get_env("POSTGRESS_USER")
     password = get_env("POSTGRESS_PASSWORD")
@@ -7,4 +8,4 @@ def get_connection_url():
     port = get_env("POSTGRESS_PORT")
     database = get_env("POSTGRESS_DATABASE")
 
-    return  f"postgresql://{user}:{password}@{host}:{port}/{database}"
+    return f"postgresql://{user}:{password}@{host}:{port}/{database}"

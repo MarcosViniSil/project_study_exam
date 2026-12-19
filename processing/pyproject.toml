@@ -12,7 +12,8 @@ dependencies = [
     "boto3",
     "yt-dlp",
     "pydantic",
-    "requests"
+    "requests",
+    "black"
 ]
 
 [tool.setuptools.packages.find]

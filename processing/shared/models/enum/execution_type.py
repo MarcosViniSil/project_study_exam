@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class ExecutionType(Enum):
     AUDIO_DOWNLOAD = "AUDIO_DOWNLOAD"
     AUDIO_TRANSCRIPTION = "AUDIO_TRANSCRIPTION"

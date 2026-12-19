@@ -3,17 +3,18 @@ from botocore.exceptions import ClientError
 from botocore.config import Config
 from shared.config.bucket_config import BucketConfig, get_bucket_config
 
+
 class LocalStackS3:
-    def __init__(self):   
-        bucket_config:BucketConfig = get_bucket_config()
-        
+    def __init__(self):
+        bucket_config: BucketConfig = get_bucket_config()
+
         self.s3 = boto3.client(
             "s3",
             endpoint_url=bucket_config.endpoint_url,
             aws_access_key_id=bucket_config.aws_access_key_id,
             aws_secret_access_key=bucket_config.aws_secret_access_key,
             region_name=bucket_config.region_name,
-            config=Config(s3={"addressing_style": "path"}), 
+            config=Config(s3={"addressing_style": "path"}),
         )
 
     def create_bucket(self, bucket: str) -> bool:

@@ -4,6 +4,7 @@ from psycopg_pool import ConnectionPool, PoolTimeout
 from shared.config.database_connection import get_connection_url
 from src.exception.database import DatabaseError
 
+
 class Database:
 
     def __init__(self):
@@ -16,14 +17,16 @@ class Database:
                 conninfo=url_database,
                 min_size=2,
                 max_size=10,
-                kwargs={"row_factory": dict_row}
+                kwargs={"row_factory": dict_row},
             )
-            
+
             self.pool.open(wait=True, timeout=5.0)
-        
+
         except PoolTimeout as e:
             self.pool.close()
-            raise ValueError("There was en error when trying to connect to database") from e
+            raise ValueError(
+                "There was en error when trying to connect to database"
+            ) from e
 
     def execute(self, query: str, params=None):
         try:
@@ -55,10 +58,34 @@ class Database:
         except psycopg.Error as e:
             raise DatabaseError(str(e)) from e
 
+    def insert(self, query: str, params=None):
+        try:
+            with self.pool.connection() as conn:
+                with conn.cursor() as cursor:
+                    query_stripped = query.strip().rstrip(";")
+                    if "returning" not in query_stripped.lower():
+                        query_stripped += " RETURNING id"
+
+                    cursor.execute(query_stripped, params or ())
+                    row = cursor.fetchone()
+
+                    if row is None:
+                        raise DatabaseError("INSERT did not return any value")
+
+                    return row["id"] if isinstance(row, dict) else row[0]
+
+        except psycopg.Error as e:
+            raise DatabaseError(str(e)) from e
+
     def close(self):
         self.pool.close()
 
+
 db = Database()
 
-print(db.fetch_one("SELECT audio_path FROM video_study WHERE video_id = %s AND audio_path IS NOT NULL", ('1',)))
-
+print(
+    db.fetch_one(
+        "SELECT audio_path FROM video_study WHERE video_id = %s AND audio_path IS NOT NULL",
+        ("1",),
+    )
+)
