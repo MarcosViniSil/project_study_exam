@@ -2,6 +2,7 @@ import yt_dlp
 
 from pieces.audio_download.audio_download import AudioDownload
 from pieces.audio_transcription.audio_transcription import AudioTranscription
+from pieces.audio_download.audio_response import AudioResponse
 from shared.execution.executionRegistration import ExecutionRegistration
 from shared.db.database import Database
 from shared.storage.bucket import LocalStackS3
@@ -52,12 +53,12 @@ storage = LocalStackS3()
 execution = ExecutionRegistration(db)
 print(storage.list_objects("videostudy"))
 audio_download = AudioDownload(db=db,storage=storage,executionRegistration=execution)
-#
-print(audio_download.download_audio_from_video("W4A90WmsEko", None))
+##
+audio_download_response: AudioResponse = audio_download.download_audio_from_video("W4A90WmsEko", None)
 
-#audio_transcription = AudioTranscription(db=db, storage=storage,executionRegistration=execution)
-#audio_transcription.transcription_audio(
-#    "http://localhost:4566/videostudy/W4A90WmsEko/audio/W4A90WmsEko.mp3",
-#    "W4A90WmsEko",
-#    None,
-#)
+audio_transcription = AudioTranscription(db=db, storage=storage,executionRegistration=execution)
+audio_transcription.transcription_audio(
+    audio_download_response.audio_path,
+    audio_download_response.video_id,
+    audio_download_response.tracking_id,
+)

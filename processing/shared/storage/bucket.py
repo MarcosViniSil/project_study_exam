@@ -36,16 +36,17 @@ class LocalStackS3:
         except ClientError as e:
             return False
 
-    def read_object(self, bucket: str, key: str):
+    def read_object(self, bucket: str, key: str, encoding: str | None = "utf-8"):
         try:
             resp = self.s3.get_object(Bucket=bucket, Key=key)
-            data = resp["Body"].read().decode("utf-8")
-            return data
+            raw = resp["Body"].read()
+            if encoding is None:
+                return raw            # binary
+            return raw.decode(encoding)
         except ClientError as e:
             code = e.response["Error"]["Code"]
             if code == "NoSuchKey":
                 print(f"[INFO] Objeto não encontrado: {key}")
-                return None
             return None
 
     def list_objects(self, bucket: str, prefix: str = "") -> list[str]:
