@@ -76,7 +76,7 @@ class AudioDownload:
             self._send_audio_to_bucket(audio_path, video_id,bucket_path)
             logger.info("Audio uploaded to bucket", extra={**log_ctx, "bucket": BUCKET_NAME})
 
-            self.executionRegistration.save_successfully_execution(self.tracking_id)
+            self.executionRegistration.save_successfully_execution(self.tracking_id, self.started_at)
             self._save_audio_path(video_id,bucket_path)
 
             return AudioResponse(
@@ -234,7 +234,7 @@ class AudioDownload:
             "Audio download flow failed",
             extra={"tracking_id": self.tracking_id, **(extra or {})},
         )
-        self.executionRegistration._register_error(msg, self.tracking_id, extra=extra)
+        self.executionRegistration._register_error(msg, self.tracking_id, self.started_at, extra=extra)
         raise DomainException(
             f"There was an error when trying to download audio from video. Tracking_id: {self.tracking_id}"
         )

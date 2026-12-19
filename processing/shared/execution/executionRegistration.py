@@ -16,7 +16,7 @@ class ExecutionRegistration:
         self.db = db
         self.started_at = datetime.now(BRAZIL_TZ).strftime("%Y-%m-%d %H:%M:%S")
 
-    def save_successfully_execution(self, tracking_id: int) -> None:
+    def save_successfully_execution(self, tracking_id: int, started_at: str) -> None:
         current_date = datetime.now(BRAZIL_TZ).strftime("%Y-%m-%d %H:%M:%S")
         ctx = {"tracking_id": tracking_id}
         try:
@@ -24,7 +24,7 @@ class ExecutionRegistration:
                 "INSERT INTO execution(execution_type,started_at,end_at,status, error_description) VALUES(%s,%s,%s,%s,%s)",
                 (
                     ExecutionType.AUDIO_DOWNLOAD.value,
-                    self.started_at,
+                    started_at,
                     current_date,
                     ExecutionStatus.PASS.value,
                     None,
@@ -94,14 +94,13 @@ class ExecutionRegistration:
             "There was an error when trying to execute some common operation related to execution and tracking",
             extra={"tracking_id": self.tracking_id, **(extra or {})},
         )
-        self._register_error(msg, self.tracking_id, extra=extra)
+        self._register_error(msg, self.tracking_id,self.started_at, extra=extra)
         raise DomainException(
             f"There was an error when trying to execute some common operation related to execution and tracking. Tracking_id: {self.tracking_id}"
         )
 
     def _register_error(
-        self, error_description: str, tracking_id: int, extra: dict | None = None
-    ) -> None:
+        self, error_description: str, tracking_id: int,started_at: str, extra: dict | None = None) -> None:
         if not error_description:
             raise DomainException("error_description is required to register an error")
 
@@ -113,7 +112,7 @@ class ExecutionRegistration:
                 "INSERT INTO execution(execution_type,started_at,end_at,status, error_description) VALUES(%s,%s,%s,%s,%s)",
                 (
                     ExecutionType.AUDIO_DOWNLOAD.value,
-                    self.started_at,
+                    started_at,
                     current_date,
                     ExecutionStatus.FAIL.value,
                     error_description,
