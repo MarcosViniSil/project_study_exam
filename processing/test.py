@@ -5,6 +5,10 @@ from pieces.audio_transcription.audio_transcription import AudioTranscription
 from pieces.audio_download.audio_response import AudioResponse
 from pieces.ai_summary.ai_summary import AiSummary
 from pieces.audio_transcription.audio_transcription_response import AudioTranscriptionResponse
+from shared.ai.caller.openai_caller import OpenAiCaller
+from shared.ai.entities.messages_definition import MessageProviderDefinition
+from shared.ai.caller.rest_caller import RestCaller
+from shared.ai.entities.provider_config import ProviderConfig
 from shared.execution.executionRegistration import ExecutionRegistration
 from shared.db.database import Database
 from shared.storage.bucket import LocalStackS3
@@ -50,21 +54,38 @@ def video_existe_oembed(url: str) -> bool:
 # arquivo = baixar_audio('https://www.youtube.com/watch?v=eNvUS-6PTbs&list=RDpWO718iy5mY&#index=18')
 # print('Salvo em:', arquivo)
 
-db = Database()
-storage = LocalStackS3()
-execution = ExecutionRegistration(db)
-print(storage.list_objects("videostudy"))
+#db = Database()
+#storage = LocalStackS3()
+#execution = ExecutionRegistration(db)
+#print(storage.list_objects("videostudy"))
+#
+#
+#audio_download = AudioDownload(db=db,storage=storage,executionRegistration=execution)
+#audio_download_response: AudioResponse = audio_download.download_audio_from_video_id#("W4A90WmsEko", None)
+#
+#audio_transcription = AudioTranscription(db=db, storage=storage,#executionRegistration=execution)
+#transcription_response: AudioTranscriptionResponse = audio_transcription.#transcription_audio(
+#    audio_download_response.audio_path,
+#    audio_download_response.video_id,
+#    audio_download_response.tracking_id,
+#)
+#
+#ai_summary = AiSummary(db=db, storage=storage,executionRegistration=execution)
+#ai_summary.summarize_video(tracking_id=transcription_response.tracking_id,#transcription_path=transcription_response.transcription_url,#video_id=transcription_response.video_id)
+
+config = ProviderConfig(url="https://api.openai.com/v1",api_key="sk-" ,model_name="gpt-5.6-luna", temperature=1)
+#config = ProviderConfig(url="https://api.deepseek.com",api_key="sk-" ,model_name="deepseek-flash")
 
 
-audio_download = AudioDownload(db=db,storage=storage,executionRegistration=execution)
-audio_download_response: AudioResponse = audio_download.download_audio_from_video_id("W4A90WmsEko", None)
+messages:list[MessageProviderDefinition] = [MessageProviderDefinition(role="user",content="O que é a vida?")]
 
-audio_transcription = AudioTranscription(db=db, storage=storage,executionRegistration=execution)
-transcription_response: AudioTranscriptionResponse = audio_transcription.transcription_audio(
-    audio_download_response.audio_path,
-    audio_download_response.video_id,
-    audio_download_response.tracking_id,
-)
+params = {
+    "temperature": 0.6,
+    "top_p": 1,
+    "stream": False,
+    "reasoning_effort": "medium",
+}
 
-ai_summary = AiSummary(db=db, storage=storage,executionRegistration=execution)
-ai_summary.summarize_video(tracking_id=transcription_response.tracking_id,transcription_path=transcription_response.transcription_url,video_id=transcription_response.video_id)
+caller = OpenAiCaller(config,messages,None)
+
+print(caller.chat())

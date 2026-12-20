@@ -14,7 +14,8 @@ dependencies = [
     "pydantic",
     "requests",
     "black",
-    "openai-whisper"
+    "openai-whisper",
+    "openai"
 ]
 
 [tool.setuptools.packages.find]

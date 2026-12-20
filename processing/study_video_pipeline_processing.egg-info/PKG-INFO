@@ -10,3 +10,4 @@ Requires-Dist: pydantic
 Requires-Dist: requests
 Requires-Dist: black
 Requires-Dist: openai-whisper
+Requires-Dist: openai
