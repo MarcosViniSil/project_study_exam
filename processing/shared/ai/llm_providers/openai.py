@@ -1,12 +1,12 @@
 from datetime import datetime
 
-from processing.shared.ai.caller.openai_caller import OpenAiCaller
-from processing.shared.ai.entities.answer import Answer
-from processing.shared.ai.entities.messages_definition import MessageProviderDefinition
-from processing.shared.ai.entities.provider_config import ProviderConfig
+from shared.ai.caller.openai_caller import OpenAiCaller
+from shared.ai.entities.answer import Answer
+from shared.ai.entities.messages_definition import MessageProviderDefinition
+from shared.ai.entities.provider_config import ProviderConfig
 from shared.ai.llm_providers.base import Agent
-from processing.shared.config.get_env import get_env
-from processing.src.exception.application import DomainException
+from shared.config.get_env import get_env
+from src.exception.application import DomainException
 
 
 class OpenAI(Agent):
