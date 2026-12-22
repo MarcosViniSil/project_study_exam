@@ -13,7 +13,7 @@ class Nvidia(Agent):
     def __init__(self, nvidia_api_key_name: str):
         self.api_key = get_env(nvidia_api_key_name)
 
-        self.config = ProviderConfig(url="https://integrate.api.nvidia.com/v1",api_key=self.api_key ,model_name="openai/gpt-oss-120b")
+        self.config = ProviderConfig(url="https://integrate.api.nvidia.com/v1",api_key=self.api_key ,model_name="nvidia/nemotron-3-ultra-550b-a55b")
 
 
     def chat(self, system_prompt: str, user_prompt: str) -> Answer:
