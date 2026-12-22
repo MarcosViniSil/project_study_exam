@@ -5,6 +5,7 @@ from pieces.audio_transcription.audio_transcription import AudioTranscription
 from pieces.audio_download.audio_response import AudioResponse
 from pieces.ai_summary.ai_summary import AiSummary
 from pieces.audio_transcription.audio_transcription_response import AudioTranscriptionResponse
+from pieces.ai_questions.ai_questions import AiQuestions
 from shared.ai.orchestrator.orchestrator import AiOrchestrator
 from shared.ai.caller.openai_caller import OpenAiCaller
 from shared.ai.entities.messages_definition import MessageProviderDefinition
@@ -74,6 +75,9 @@ transcription_response: AudioTranscriptionResponse = audio_transcription.transcr
 
 ai_summary = AiSummary(db=db, storage=storage,executionRegistration=execution, orchestrator=orchestrator)
 ai_summary.summarize_video(tracking_id=transcription_response.tracking_id,transcription_path=transcription_response.transcription_url,video_id=transcription_response.video_id)
+
+ai_questions = AiQuestions(db=db, storage=storage,executionRegistration=execution, orchestrator=orchestrator)
+ai_questions.generate_video_questions(tracking_id=transcription_response.tracking_id,transcription_path=transcription_response.transcription_url,video_id=transcription_response.video_id)
 
 #config = ProviderConfig(url="https://api.openai.com/v1",api_key="sk-" ,model_name="gpt-5.6-luna", temperature=1)
 #config = ProviderConfig(url="https://api.deepseek.com",api_key="sk-" ,model_name="deepseek-flash")

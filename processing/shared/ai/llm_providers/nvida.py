@@ -1,17 +1,17 @@
 from datetime import datetime
 
-from processing.shared.ai.caller.openai_caller import OpenAiCaller
-from processing.shared.ai.entities.answer import Answer
-from processing.shared.ai.entities.messages_definition import MessageProviderDefinition
-from processing.shared.ai.entities.provider_config import ProviderConfig
+from shared.ai.caller.openai_caller import OpenAiCaller
+from shared.ai.entities.answer import Answer
+from shared.ai.entities.messages_definition import MessageProviderDefinition
+from shared.ai.entities.provider_config import ProviderConfig
 from shared.ai.llm_providers.base import Agent
-from processing.shared.config.get_env import get_env
-from processing.src.exception.application import DomainException
+from shared.config.get_env import get_env
+from src.exception.application import DomainException
 
 
 class Nvidia(Agent):
-    def __init__(self, nvidia_api_key_name: str):
-        self.api_key = get_env(nvidia_api_key_name)
+    def __init__(self):
+        self.api_key = get_env("NVIDIA_API_KET")
 
         self.config = ProviderConfig(url="https://integrate.api.nvidia.com/v1",api_key=self.api_key ,model_name="nvidia/nemotron-3-ultra-550b-a55b")
 

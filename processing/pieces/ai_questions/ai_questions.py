@@ -17,7 +17,7 @@ BRAZIL_TZ = timezone(timedelta(hours=-3))
 
 logger = DailyLogger("video_study")
 
-class AiSQuestions:
+class AiQuestions:
     def __init__(self, db: Database, storage: LocalStackS3, executionRegistration: ExecutionRegistration, orchestrator: AiOrchestrator):
         self.db = db
         self.storage = storage
@@ -53,6 +53,8 @@ class AiSQuestions:
 
         try:
             llm_response = self.orchestrator.chat_llm(SYSTEM_PROMPT_AI_QUESTIONS,USER_PROMPT_AI_QUESTIONS.format(transcription=transcription_data))
+
+            print(llm_response)
             
             questions_path = self._save_questions_to_bucket(video_id,llm_response.llm_response)
 
