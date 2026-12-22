@@ -13,7 +13,7 @@ class OpenAI(Agent):
     def __init__(self):
         self.api_key = get_env("OPEN_AI_API_KEY")
 
-        self.config = ProviderConfig(url="https://api.openai.com/v1",api_key=self.api_key ,model_name="=gpt-5.6-luna")
+        self.config = ProviderConfig(url="https://api.openai.com/v1",api_key=self.api_key ,model_name="gpt-5.6-luna", temperature=1)
 
 
     def chat(self, system_prompt: str, user_prompt: str) -> Answer:

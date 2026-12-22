@@ -55,24 +55,25 @@ def video_existe_oembed(url: str) -> bool:
 # arquivo = baixar_audio('https://www.youtube.com/watch?v=eNvUS-6PTbs&list=RDpWO718iy5mY&#index=18')
 # print('Salvo em:', arquivo)
 
-#db = Database()
-#storage = LocalStackS3()
-#execution = ExecutionRegistration(db)
-#print(storage.list_objects("videostudy"))
-#
-#
-#audio_download = AudioDownload(db=db,storage=storage,executionRegistration=execution)
-#audio_download_response: AudioResponse = audio_download.download_audio_from_video_id#("W4A90WmsEko", None)
-#
-#audio_transcription = AudioTranscription(db=db, storage=storage,#executionRegistration=execution)
-#transcription_response: AudioTranscriptionResponse = audio_transcription.#transcription_audio(
-#    audio_download_response.audio_path,
-#    audio_download_response.video_id,
-#    audio_download_response.tracking_id,
-#)
-#
-#ai_summary = AiSummary(db=db, storage=storage,executionRegistration=execution)
-#ai_summary.summarize_video(tracking_id=transcription_response.tracking_id,#transcription_path=transcription_response.transcription_url,#video_id=transcription_response.video_id)
+db = Database()
+storage = LocalStackS3()
+execution = ExecutionRegistration(db)
+orchestrator = AiOrchestrator()
+print(storage.list_objects("videostudy"))
+
+
+audio_download = AudioDownload(db=db,storage=storage,executionRegistration=execution)
+audio_download_response: AudioResponse = audio_download.download_audio_from_video_id("nmXZiVVLRkk", None)
+
+audio_transcription = AudioTranscription(db=db, storage=storage,executionRegistration=execution)
+transcription_response: AudioTranscriptionResponse = audio_transcription.transcription_audio(
+    audio_download_response.audio_path,
+    audio_download_response.video_id,
+    audio_download_response.tracking_id,
+)
+
+ai_summary = AiSummary(db=db, storage=storage,executionRegistration=execution, orchestrator=orchestrator)
+ai_summary.summarize_video(tracking_id=transcription_response.tracking_id,transcription_path=transcription_response.transcription_url,video_id=transcription_response.video_id)
 
 #config = ProviderConfig(url="https://api.openai.com/v1",api_key="sk-" ,model_name="gpt-5.6-luna", temperature=1)
 #config = ProviderConfig(url="https://api.deepseek.com",api_key="sk-" ,model_name="deepseek-flash")

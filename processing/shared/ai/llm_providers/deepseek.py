@@ -13,7 +13,7 @@ class DeepSeek(Agent):
     def __init__(self):
         self.api_key = get_env("DEEP_SEEK_API_KEY")
 
-        self.config = ProviderConfig(url="https://api.deepseek.com",api_key=self.api_key ,model_name="deepseek-V4.1-Flash-1214")
+        self.config = ProviderConfig(url="https://api.deepseek.com",api_key=self.api_key ,model_name="deepseek-flash")
 
 
     def chat(self, system_prompt: str, user_prompt: str) -> Answer:

@@ -10,7 +10,7 @@ from shared.config.get_env import get_env
 
 class Groq(Agent):
     def __init__(self, api_key: str):
-        self.config = ProviderConfig(url="https://api.groq.com/openai/v1/chat/completions",api_key=api_key ,model_name="openai/gpt-oss-120b")
+        self.config = ProviderConfig(url="https://api.groq.com/openai/v1",api_key=api_key ,model_name="openai/gpt-oss-120b")
 
         
     def chat(self, system_prompt: str, user_prompt: str) -> Answer:

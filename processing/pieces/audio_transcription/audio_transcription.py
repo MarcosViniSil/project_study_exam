@@ -82,7 +82,7 @@ class AudioTranscription:
             transcription = self._get_transcription(local_path)
             bucket_path = self._save_transcription_to_bucket(video_id=video_id,    transcription=transcription)
 
-            self.executionRegistration.save_successfully_execution(self.tracking_id,self.  started_at, ExecutionType.AUDIO_TRANSCRIPTION)
+            self.executionRegistration.save_successfully_execution(self.tracking_id,self.started_at, ExecutionType.AUDIO_TRANSCRIPTION)
             self._save_transcription_path(video_id=video_id,   audio_transcription_path=bucket_path)
 
             return AudioTranscriptionResponse(video_id=video_id,transcription_url=bucket_path,tracking_id=self.tracking_id)
@@ -160,7 +160,7 @@ class AudioTranscription:
 
     def _get_audio_data_from_bucket(self, audio_path: str) -> str:
         try:
-              audio_data = self.storage.read_object(BUCKET_NAME, audio_path)
+              audio_data = self.storage.read_object(BUCKET_NAME, audio_path, encoding=None)
               return audio_data
         except Exception as e:
             logger.error(f"the following error occurred when trying to get audio data from bucket: {str(e)}")

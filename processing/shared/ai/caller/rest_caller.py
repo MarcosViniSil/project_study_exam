@@ -24,8 +24,6 @@ class RestCaller(BaseCaller):
             **self.params,
         }
 
-        print("payload ",payload)
-
         response = requests.post(
             self.config.url,
             headers=headers,

@@ -1,13 +1,13 @@
+from shared.ai.entities.answer import Answer
 from shared.ai.llm_providers.base import Agent
 from shared.ai.llm_providers.deepseek import DeepSeek
 from shared.ai.llm_providers.groq import Groq
 from shared.ai.llm_providers.openai import OpenAI
 from shared.config.get_env import get_env
+import random
 
 class AiOrchestrator:
     def __init__(self):
-        self.current = 0
-
         i = 1
         MAX_ITERATIONS = int(get_env("MAX_GROQ_INSTANCES", "10"))
         groq_keys: list[str] = []
@@ -29,10 +29,19 @@ class AiOrchestrator:
         providers:list[Agent] = [DeepSeek(),OpenAI()]
         providers.extend(groq_instances)
 
-        rounds_dict = {i: provider for i, provider in enumerate(providers, start=1)}
+        rounds_dict = {i: provider for i, provider in enumerate(providers)}
+        
+        self.models = rounds_dict
+        self.current = random.choice(range(len(self.models)))
 
-        self.rounds = rounds_dict
+    def chat_llm(self, system_prompt: str, user_prompt: str) -> Answer:
+        N = len(self.models)
+        current_model = self.current % N
 
-        print("rounds_dict ",rounds_dict)
-
+        try:
+            model: Agent = self.models[current_model]
+            print("model ",model)
+            return model.chat(system_prompt,user_prompt)
+        finally:
+            self.current += 1
     
