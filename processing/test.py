@@ -59,7 +59,7 @@ def video_existe_oembed(url: str) -> bool:
 db = Database()
 storage = LocalStackS3()
 execution = ExecutionRegistration(db)
-orchestrator = AiOrchestrator()
+orchestrator = AiOrchestrator(2)
 print(storage.list_objects("videostudy"))
 
 
@@ -74,10 +74,11 @@ transcription_response: AudioTranscriptionResponse = audio_transcription.transcr
 )
 
 ai_summary = AiSummary(db=db, storage=storage,executionRegistration=execution, orchestrator=orchestrator)
-ai_summary.summarize_video(tracking_id=transcription_response.tracking_id,transcription_path=transcription_response.transcription_url,video_id=transcription_response.video_id)
+res = ai_summary.summarize_video(tracking_id=transcription_response.tracking_id,transcription_path=transcription_response.transcription_url,video_id=transcription_response.video_id)
+print("res.summary_path ",res.summary_path)
 
-ai_questions = AiQuestions(db=db, storage=storage,executionRegistration=execution, orchestrator=orchestrator)
-ai_questions.generate_video_questions(tracking_id=transcription_response.tracking_id,transcription_path=transcription_response.transcription_url,video_id=transcription_response.video_id)
+#ai_questions = AiQuestions(db=db, storage=storage,executionRegistration=execution, #orchestrator=orchestrator)
+#ai_questions.generate_video_questions(tracking_id=transcription_response.tracking_id,#transcription_path=transcription_response.transcription_url,#video_id=transcription_response.video_id)
 
 #config = ProviderConfig(url="https://api.openai.com/v1",api_key="sk-" ,model_name="gpt-5.6-luna", temperature=1)
 #config = ProviderConfig(url="https://api.deepseek.com",api_key="sk-" ,model_name="deepseek-flash")
@@ -97,4 +98,4 @@ ai_questions.generate_video_questions(tracking_id=transcription_response.trackin
 #print(caller.chat())
 
 
-orch = AiOrchestrator()
+#orch = AiOrchestrator()

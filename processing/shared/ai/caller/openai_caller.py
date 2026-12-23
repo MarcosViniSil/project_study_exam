@@ -10,7 +10,6 @@ class OpenAiCaller(BaseCaller):
       self.params = params
 
     def chat(self):
-        print("self.config.url, ",self.config.url,)
         client = OpenAI(
             base_url = self.config.url,
             api_key = self.config.api_key

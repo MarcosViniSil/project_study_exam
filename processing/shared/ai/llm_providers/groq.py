@@ -7,15 +7,19 @@ from src.exception.application import DomainException
 from shared.ai.entities.answer import Answer
 from shared.ai.llm_providers.base import Agent
 from shared.config.get_env import get_env
+from shared.utils.logger import DailyLogger
+
+logger = DailyLogger("video_study")
 
 class Groq(Agent):
     def __init__(self, api_key: str):
         self.config = ProviderConfig(url="https://api.groq.com/openai/v1",api_key=api_key ,model_name="openai/gpt-oss-120b")
 
-        
     def chat(self, system_prompt: str, user_prompt: str) -> Answer:
         if not system_prompt or not user_prompt:
             raise DomainException("Either system_prompt or user_prompt is null")
+
+        logger.info("Using model openai/gpt-oss-120b(GROQ) to generating response")
         
         messages: list[MessageProviderDefinition] = [MessageProviderDefinition(role="system", content=system_prompt), MessageProviderDefinition(role="user", content=user_prompt)]
 

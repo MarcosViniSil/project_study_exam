@@ -112,7 +112,7 @@ class AiSummary:
                 f"the following error occurred when trying to get transcription data from bucket: {str(e)}")
 
     def _save_summary_to_bucket(self, video_id: str, summary: str) -> None:
-        key = f"{video_id}/summary/{video_id}.txt"
+        key = f"{video_id}/summary/{video_id}.md"
         logger.debug("Uploading summary to bucket",)
         try:
             self.storage.create_bucket(BUCKET_NAME)

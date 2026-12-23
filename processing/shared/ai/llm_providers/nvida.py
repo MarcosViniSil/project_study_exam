@@ -7,7 +7,9 @@ from shared.ai.entities.provider_config import ProviderConfig
 from shared.ai.llm_providers.base import Agent
 from shared.config.get_env import get_env
 from src.exception.application import DomainException
+from shared.utils.logger import DailyLogger
 
+logger = DailyLogger("video_study")
 
 class Nvidia(Agent):
     def __init__(self):
@@ -19,6 +21,8 @@ class Nvidia(Agent):
     def chat(self, system_prompt: str, user_prompt: str) -> Answer:
         if not system_prompt or not user_prompt:
             raise DomainException("Either system_prompt or user_prompt is null")
+
+        logger.info("Using model nvidia/nemotron-3-ultra-550b-a55b to generating response")
         
         messages: list[MessageProviderDefinition] = [MessageProviderDefinition(role="system", content=system_prompt), MessageProviderDefinition(role="user", content=user_prompt)]
 
