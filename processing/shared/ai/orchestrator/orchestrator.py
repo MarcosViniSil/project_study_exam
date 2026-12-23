@@ -19,23 +19,23 @@ class AiOrchestrator:
         self.current_model = current_model
         i = 1
         MAX_ITERATIONS = int(get_env("MAX_GROQ_INSTANCES", "10"))
-        groq_keys: list[str] = []
+        groq_models: list[str] = []
         
         while(i < MAX_ITERATIONS):
-            guess = f"GROK_KEY_{i}"
+            guess = f"LITE_LLM_GROQ_MODEL_{i}"
             try:
                 value = get_env(guess)
-                groq_keys.append(value)
+                groq_models.append(value)
             except Exception as e:
                 break
 
             i += 1
 
         groq_instances:list[Agent] = []
-        for key in groq_keys:
-            groq_instances.append(Groq(key))
+        for model_name in groq_models:
+            groq_instances.append(Groq(model_name))
         
-        providers:list[Agent] = [DeepSeek(),OpenAI(),Nvidia()]
+        providers:list[Agent] = [DeepSeek(),OpenAI()]
         providers.extend(groq_instances)
 
         rounds_dict = {i: provider for i, provider in enumerate(providers)}
@@ -53,7 +53,7 @@ class AiOrchestrator:
             model: Agent = self.models[current_model]
             
             random_sleep = random.randint(MIN_WAIT,MAX_WAIT)
-            time.sleep(random_sleep)
+            #time.sleep(random_sleep)
             
             return model.chat(system_prompt,user_prompt)
         except Exception as e:

@@ -14,10 +14,7 @@ logger = DailyLogger("video_study")
 
 class OpenAI(Agent):
     def __init__(self):
-        self.api_key = get_env("OPEN_AI_API_KEY")
-
-        self.config = ProviderConfig(url="https://api.openai.com/v1",api_key=self.api_key ,model_name="gpt-5.6-luna", temperature=1)
-
+        self.config = ProviderConfig(url="http://localhost:4000/v1",model_name="openai-gpt-5.6-luna", temperature=1, reasoning_effort='none')
 
     def chat(self, system_prompt: str, user_prompt: str) -> Answer:
         if not system_prompt or not user_prompt:

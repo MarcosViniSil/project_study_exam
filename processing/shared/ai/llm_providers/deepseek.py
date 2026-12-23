@@ -14,9 +14,7 @@ logger = DailyLogger("video_study")
 
 class DeepSeek(Agent):
     def __init__(self):
-        self.api_key = get_env("DEEP_SEEK_API_KEY")
-
-        self.config = ProviderConfig(url="https://api.deepseek.com",api_key=self.api_key ,model_name="deepseek-flash")
+        self.config = ProviderConfig(url="http://localhost:4000/v1",model_name="deepseek-chat")
 
 
     def chat(self, system_prompt: str, user_prompt: str) -> Answer:

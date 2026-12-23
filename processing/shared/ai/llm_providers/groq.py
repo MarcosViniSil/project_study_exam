@@ -12,8 +12,8 @@ from shared.utils.logger import DailyLogger
 logger = DailyLogger("video_study")
 
 class Groq(Agent):
-    def __init__(self, api_key: str):
-        self.config = ProviderConfig(url="https://api.groq.com/openai/v1",api_key=api_key ,model_name="openai/gpt-oss-120b")
+    def __init__(self, model_name: str):
+        self.config = ProviderConfig(url="http://localhost:4000/v1",model_name=model_name)
 
     def chat(self, system_prompt: str, user_prompt: str) -> Answer:
         if not system_prompt or not user_prompt:
