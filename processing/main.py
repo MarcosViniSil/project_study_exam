@@ -30,9 +30,12 @@ ai_questions = AiQuestions(db=db, storage=storage,executionRegistration=executio
 i = 0
 
 csv_files = read_files(CSV_FOLDER)
+
+
 for csv_file in csv_files:
     file_path = f"{CSV_FOLDER}/{csv_file}"
     videos_dict = get_video_id_list(file_path)
+    print("videos_dict ",videos_dict)
     create_video_into_database(videos_dict)
 
 #while(i < 10):

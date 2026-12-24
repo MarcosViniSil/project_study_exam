@@ -53,19 +53,23 @@ class AiQuestions:
 
         try:
             llm_response = self.orchestrator.chat_llm(SYSTEM_PROMPT_AI_QUESTIONS,USER_PROMPT_AI_QUESTIONS.format(transcription=transcription_data))
+        except Exception as e:
+            self._fail(f"The following error occurred when trying to generating questions using llm: {str(e)}")
+            raise e
 
-            print(llm_response)
-            
-            questions_path = self._save_questions_to_bucket(video_id,llm_response.llm_response)
+        questions_path = self._save_questions_to_bucket(video_id,llm_response.llm_response)
 
-            self._save_questions_path(video_id,questions_path)
-            
-            self.executionRegistration.save_successfully_execution(self.tracking_id,self.started_at, ExecutionType.AI_CONTENT_QUESTIONS)  
+        self._save_questions_path(video_id,questions_path)
 
-            return AiQuestionsResponse(video_id=video_id,questions_path=questions_path,tracking_id=self.tracking_id) 
+        try:    
+            self.executionRegistration.save_successfully_execution(self.tracking_id,self.started_at, ExecutionType.AI_CONTENT_QUESTIONS) 
+        except Exception as e:
+            self._fail(f"The following error occurred when trying to insert successfully execution ai questions: {str(e)}")
+            raise e 
 
-        finally:
-            pass
+        return AiQuestionsResponse(video_id=video_id,questions_path=questions_path,tracking_id=self.tracking_id) 
+
+
 
 
     def _is_audio_questions_already_generated(self,video_id: str) -> bool:
@@ -131,6 +135,7 @@ class AiQuestions:
 
         except Exception as e:
             self._fail(f"It was not possible to save video questions on database. Error: {str(e)}",extra={"video_id": video_id})
+            raise e
 
     def _fail(self, msg: str, extra: dict | None = None) -> NoReturn:
         logger.error(
