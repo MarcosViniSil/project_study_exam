@@ -2,7 +2,7 @@ from datetime import datetime, timezone, timedelta
 import logging
 from typing import NoReturn
 from shared.models.enum.execution_status import ExecutionStatus
-from src.exception.application import DomainException
+from shared.exception.application import DomainException
 from shared.db.database import Database
 from shared.models.enum.execution_type import ExecutionType
 

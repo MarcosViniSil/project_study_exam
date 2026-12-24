@@ -8,7 +8,7 @@ from shared.utils.logger import DailyLogger
 from shared.models.enum.execution_type import ExecutionType
 from shared.config.whisper_config import get_whisper_config
 from shared.execution.executionRegistration import ExecutionRegistration
-from src.exception.application import DomainException
+from shared.exception.application import DomainException
 from shared.db.database import Database
 from shared.storage.bucket import LocalStackS3
 import whisper

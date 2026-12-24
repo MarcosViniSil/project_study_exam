@@ -3,7 +3,7 @@ from datetime import datetime
 from shared.ai.caller.openai_caller import OpenAiCaller
 from shared.ai.entities.messages_definition import MessageProviderDefinition
 from shared.ai.entities.provider_config import ProviderConfig
-from src.exception.application import DomainException
+from shared.exception.application import DomainException
 from shared.ai.entities.answer import Answer
 from shared.ai.llm_providers.base import Agent
 from shared.config.get_env import get_env

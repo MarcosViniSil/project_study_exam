@@ -7,7 +7,7 @@ from shared.ai.orchestrator.orchestrator import AiOrchestrator
 from shared.ai.prompt.ai_summary import SYSTEM_PROMPT_AI_SUMMARY, USER_PROMPT_AI_SUMMARY
 from shared.utils.logger import DailyLogger
 from shared.models.enum.execution_type import ExecutionType
-from src.exception.application import DomainException
+from shared.exception.application import DomainException
 from shared.db.database import Database
 from shared.execution.executionRegistration import ExecutionRegistration
 from shared.storage.bucket import LocalStackS3

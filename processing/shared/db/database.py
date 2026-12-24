@@ -2,7 +2,7 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool, PoolTimeout
 from shared.config.database_connection import get_connection_url
-from src.exception.database import DatabaseError
+from shared.exception.database import DatabaseError
 
 
 class Database:

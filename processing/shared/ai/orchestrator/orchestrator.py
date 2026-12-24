@@ -15,8 +15,8 @@ MAX_WAIT = 180
 logger = DailyLogger("video_study")
 
 class AiOrchestrator:
-    def __init__(self, current_model: int):
-        self.current_model = current_model
+    def __init__(self):
+        
         i = 1
         MAX_ITERATIONS = int(get_env("MAX_GROQ_INSTANCES", "10"))
         groq_models: list[str] = []
@@ -44,10 +44,9 @@ class AiOrchestrator:
         self.current = random.choice(range(len(self.models)))
 
     def chat_llm(self, system_prompt: str, user_prompt: str) -> Answer:
-        current_model = self.current_model
-        if current_model is None:
-            N = len(self.models)
-            current_model = self.current % N
+
+        N = len(self.models)
+        current_model = self.current % N
 
         try:
             model: Agent = self.models[current_model]

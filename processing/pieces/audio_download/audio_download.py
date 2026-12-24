@@ -13,7 +13,7 @@ from shared.models.enum.execution_status import ExecutionStatus
 from shared.db.database import Database
 from shared.models.enum.execution_type import ExecutionType
 from shared.storage.bucket import LocalStackS3
-from src.exception.application import DomainException
+from shared.exception.application import DomainException
 
 AUDIO_DOWNLOAD_PATH = './audio_download'
 BUCKET_NAME = "videostudy"

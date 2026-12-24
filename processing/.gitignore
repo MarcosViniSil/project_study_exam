@@ -38,4 +38,5 @@ audio_download/
 my-localstack-data/
 logs/
 data_ai/
+study_contents/
 .env

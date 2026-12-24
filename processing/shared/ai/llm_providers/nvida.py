@@ -6,7 +6,7 @@ from shared.ai.entities.messages_definition import MessageProviderDefinition
 from shared.ai.entities.provider_config import ProviderConfig
 from shared.ai.llm_providers.base import Agent
 from shared.config.get_env import get_env
-from src.exception.application import DomainException
+from shared.exception.application import DomainException
 from shared.utils.logger import DailyLogger
 
 logger = DailyLogger("video_study")

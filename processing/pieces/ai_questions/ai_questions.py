@@ -6,7 +6,7 @@ from shared.ai.prompt.ai_questions import SYSTEM_PROMPT_AI_QUESTIONS, USER_PROMP
 from shared.ai.orchestrator.orchestrator import AiOrchestrator
 from shared.utils.logger import DailyLogger
 from shared.models.enum.execution_type import ExecutionType
-from src.exception.application import DomainException
+from shared.exception.application import DomainException
 from shared.db.database import Database
 from shared.execution.executionRegistration import ExecutionRegistration
 from shared.storage.bucket import LocalStackS3
