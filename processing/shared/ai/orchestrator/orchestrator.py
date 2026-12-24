@@ -5,14 +5,11 @@ from shared.ai.llm_providers.deepseek import DeepSeek
 from shared.ai.llm_providers.groq import Groq
 from shared.ai.llm_providers.openai import OpenAI
 from shared.config.get_env import get_env
-from shared.utils.logger import DailyLogger
 import random
-import time
+from shared.utils.logger import logger
 
 MIN_WAIT = 60
 MAX_WAIT = 180
-
-logger = DailyLogger("video_study")
 
 class AiOrchestrator:
     def __init__(self):

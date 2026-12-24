@@ -1,4 +1,5 @@
 from openai import OpenAI
+from shared.config.get_env import get_env
 from shared.ai.caller.base_caller import BaseCaller
 from shared.ai.entities.messages_definition import MessageProviderDefinition
 from shared.ai.entities.provider_config import ProviderConfig
@@ -8,11 +9,12 @@ class OpenAiCaller(BaseCaller):
       self.config   = config
       self.messages = messages
       self.params   = params
+      self.api_key = get_env("LITE_LLM_MASTER_KEY")
 
     def chat(self):
         client = OpenAI(
             base_url = self.config.url,
-            api_key="sk-minha-chave-mestra"
+            api_key=self.api_key
         )
         params = {
             "model": self.config.model_name,
@@ -22,12 +24,8 @@ class OpenAiCaller(BaseCaller):
             "stream": False,
             "reasoning_effort": self.config.reasoning_effort,
         }
-        print("self.config.reasoning_effort ",self.config.reasoning_effort)
 
         filtered_params = {k: v for k, v in params.items() if v is not None}
-
-        print("filtered_params ",filtered_params)
-
         completion = client.chat.completions.create(**filtered_params)
-        print("completion ",completion)
+
         return completion.choices[0].message.content

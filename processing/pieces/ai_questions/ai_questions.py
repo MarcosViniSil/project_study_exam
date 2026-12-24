@@ -10,12 +10,12 @@ from shared.exception.application import DomainException
 from shared.db.database import Database
 from shared.execution.executionRegistration import ExecutionRegistration
 from shared.storage.bucket import LocalStackS3
+from shared.utils.logger import logger
 
 AUDIO_DOWNLOAD_PATH = './audio_download'
 BUCKET_NAME = "videostudy"
 BRAZIL_TZ = timezone(timedelta(hours=-3))
 
-logger = DailyLogger("video_study")
 
 class AiQuestions:
     def __init__(self, db: Database, storage: LocalStackS3, executionRegistration: ExecutionRegistration, orchestrator: AiOrchestrator):

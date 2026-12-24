@@ -27,4 +27,5 @@ services:
       - DATABASE_URL=postgresql://postgres:password@llm-postgres:5432/litellm
       - LITELLM_MASTER_KEY=sk-minha-chave-mestra
       - STORE_MODEL_IN_DB=True
+      - LITE_LLM_MASTER_KEY=${LITE_LLM_MASTER_KEY}
     command: ["--config", "/app/config.yaml", "--port", "4000"]

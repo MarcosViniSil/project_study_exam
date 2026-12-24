@@ -60,4 +60,5 @@ model_list:
       store_prompts_in_spend_logs: true
 
 general_settings:
-  master_key: sk-minha-chave-mestra
+  master_key: os.environ/LITE_LLM_MASTER_KEY
+  disable_env_credential_login: true

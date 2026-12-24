@@ -65,3 +65,5 @@ class DailyLogger:
 
     def exception(self, message: str):
         self._log(logging.ERROR, message, exc_info=True)
+
+logger = DailyLogger("video_study")

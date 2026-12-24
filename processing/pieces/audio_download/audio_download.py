@@ -14,13 +14,11 @@ from shared.db.database import Database
 from shared.models.enum.execution_type import ExecutionType
 from shared.storage.bucket import LocalStackS3
 from shared.exception.application import DomainException
+from shared.utils.logger import logger
 
 AUDIO_DOWNLOAD_PATH = './audio_download'
 BUCKET_NAME = "videostudy"
 BRAZIL_TZ = timezone(timedelta(hours=-3))
-
-logger = DailyLogger("video_study")
-
 
 class AudioDownload:
     def __init__(self, db: Database, storage: LocalStackS3, executionRegistration: ExecutionRegistration):

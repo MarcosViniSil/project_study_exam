@@ -12,14 +12,12 @@ from shared.exception.application import DomainException
 from shared.db.database import Database
 from shared.storage.bucket import LocalStackS3
 import whisper
+from shared.utils.logger import logger
 
 AUDIO_DOWNLOAD_PATH = "./audio_download"
 BUCKET_NAME = "videostudy"
 BRAZIL_TZ = timezone(timedelta(hours=-3))
 TRANSCRIPTION_FOLDER="transcription"
-
-logger = DailyLogger("video_study")
-
 
 class AudioTranscription:
     def __init__(

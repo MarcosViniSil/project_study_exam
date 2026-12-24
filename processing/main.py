@@ -6,13 +6,13 @@ from input.video_manager import is_csv_already_processed, read_files,get_video_i
 from input.video_database import create_video_into_database
 from pieces.audio_download.audio_response import AudioResponse
 from pieces.audio_transcription.audio_transcription_response import AudioTranscriptionResponse
+from shared.utils.logger import DailyLogger
 from shared.ai.entities.processing_response import ProcessingResponse
 from shared.ai.orchestrator.orchestrator import AiOrchestrator
 from shared.db.database import Database
 from shared.execution.executionRegistration import ExecutionRegistration
 from shared.storage.bucket import LocalStackS3
 import os
-import pandas as pd
 
 CSV_FOLDER = "./study_contents"
 os.makedirs(CSV_FOLDER, exist_ok=True)
@@ -51,24 +51,26 @@ i = 0
 csv_files = read_files(CSV_FOLDER)
 
 while(i < 1):
-    ALL_FILES_PROCESSED = True
+    all_files_processed = True
 
     for csv_file in csv_files:
         file_path = f"{CSV_FOLDER}/{csv_file}"
         if not is_csv_already_processed(file_path):
-            ALL_FILES_PROCESSED = False
+            all_files_processed = False
             videos_dict = get_video_id_list(file_path)
             create_video_into_database(videos_dict)
 
             for i, video_id in videos_dict.items():
                 try:
                     processing_response = process_video(video_id)
+                    print("processing_response ",processing_response)
                     update_video_metadata(file_path,i,processing_response)
                 except Exception as e:
                     print(f"Error while processing video {video_id}")
 
-    if ALL_FILES_PROCESSED:
-        print("sair")
+    if all_files_processed:
+        print("All videos processed")
+        break
 
 
     i += 1

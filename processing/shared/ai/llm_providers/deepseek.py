@@ -7,10 +7,7 @@ from shared.ai.entities.provider_config import ProviderConfig
 from shared.ai.llm_providers.base import Agent
 from shared.config.get_env import get_env
 from shared.exception.application import DomainException
-
-from shared.utils.logger import DailyLogger
-
-logger = DailyLogger("video_study")
+from shared.utils.logger import logger
 
 class DeepSeek(Agent):
     def __init__(self):

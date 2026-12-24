@@ -1,22 +1,19 @@
 from datetime import datetime, timedelta,timezone
-import logging
 import os
 from typing import NoReturn
 from pieces.ai_summary.ai_summary_response import AiSummaryResponse
 from shared.ai.orchestrator.orchestrator import AiOrchestrator
 from shared.ai.prompt.ai_summary import SYSTEM_PROMPT_AI_SUMMARY, USER_PROMPT_AI_SUMMARY
-from shared.utils.logger import DailyLogger
 from shared.models.enum.execution_type import ExecutionType
 from shared.exception.application import DomainException
 from shared.db.database import Database
 from shared.execution.executionRegistration import ExecutionRegistration
 from shared.storage.bucket import LocalStackS3
+from shared.utils.logger import logger
 
 AUDIO_DOWNLOAD_PATH = './audio_download'
 BUCKET_NAME = "videostudy"
 BRAZIL_TZ = timezone(timedelta(hours=-3))
-
-logger = DailyLogger("video_study")
 
 class AiSummary:
     def __init__(self, db: Database, storage: LocalStackS3, executionRegistration: ExecutionRegistration, orchestrator: AiOrchestrator):

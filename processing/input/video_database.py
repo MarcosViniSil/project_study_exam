@@ -12,8 +12,9 @@ def is_video_already_processed(video_id: str) -> bool:
     try:
         result = db.fetch_one(
             "SELECT COUNT(*) AS video_count FROM video_study WHERE video_id = %s AND audio_path IS NOT NULL AND transcription_path IS NOT NULL AND summary_path IS NOT NULL AND questions_path IS NOT NULL",
-            (video_id,),
+            (str(video_id),),
         )
+        print("result ",result)
         already = result['video_count'] > 0
         return already  
     finally:
