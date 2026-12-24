@@ -27,7 +27,7 @@ class DailyLogger:
             self.file_handler.close()
             self.file_handler = None
 
-        log_dir = Path("logs") / today
+        log_dir = Path("../logs") / today
         log_dir.mkdir(parents=True, exist_ok=True)
 
         log_file = log_dir / f"{self.name}.log"

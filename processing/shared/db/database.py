@@ -86,12 +86,3 @@ class Database:
     def close(self):
         self.pool.close()
 
-
-db = Database()
-
-print(
-    db.fetch_one(
-        "SELECT audio_path FROM video_study WHERE video_id = %s AND audio_path IS NOT NULL",
-        ("1",),
-    )
-)

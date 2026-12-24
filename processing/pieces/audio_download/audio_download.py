@@ -1,4 +1,3 @@
-import logging
 import os
 import socket
 import time
@@ -7,7 +6,6 @@ from typing import NoReturn
 import requests
 import yt_dlp
 from pieces.audio_download.audio_response import AudioResponse
-from shared.utils.logger import DailyLogger
 from shared.execution.executionRegistration import ExecutionRegistration
 from shared.models.enum.execution_status import ExecutionStatus
 from shared.db.database import Database
@@ -101,7 +99,7 @@ class AudioDownload:
         }
         logger.debug("Calling yt_dlp to download audio")
         
-        MAX_RETRIES = 3
+        MAX_RETRIES = 4
         
         for i in range(MAX_RETRIES):
             try:

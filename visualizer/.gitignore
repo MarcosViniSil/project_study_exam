@@ -33,3 +33,5 @@ archive.zip
 .codspeed
 
 data/
+
+.env

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logs Viewer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0d1117;
+      color: #c9d1d9;
+      font-family: "Courier New", Courier, monospace;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: #161b22;
+      border-bottom: 1px solid #30363d;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: #f85149;
+    }
+
+    .dot.connected {
+      background-color: #3fb950;
+    }
+
+    button {
+      background-color: #21262d;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #30363d;
+    }
+
+    #terminal {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #39d353;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="status">
+      <span id="dot" class="dot"></span>
+      <span id="status-text">Desconectado</span>
+      <span id="filename" style="color: #8b949e;"></span>
+    </div>
+    <div>
+      <button onclick="clearLogs()">Limpar</button>
+      <button onclick="connect()">Reconectar</button>
+    </div>
+  </header>
+
+  <pre id="terminal"></pre>
+
+  <script>
+    const WS_URL = "ws://localhost:8000/ws/logs"; // Ajuste host/porta se necessário
+    const terminal = document.getElementById("terminal");
+    const dot = document.getElementById("dot");
+    const statusText = document.getElementById("status-text");
+    const filenameEl = document.getElementById("filename");
+    let socket;
+
+    function connect() {
+      if (socket) socket.close();
+
+      socket = new WebSocket(WS_URL);
+
+      socket.onopen = () => {
+        dot.classList.add("connected");
+        statusText.textContent = "Conectado";
+      };
+
+      socket.onmessage = (event) => {
+        try {
+          // Suporta JSON da Opção 2: { filename, logs }
+          const data = JSON.parse(event.data);
+          if (data.filename) filenameEl.textContent = `| ${data.filename}`;
+          terminal.textContent = data.logs ?? event.data;
+        } catch {
+          // Suporta texto puro da Opção 1 (append de linhas)
+          terminal.textContent += event.data;
+        }
+
+        // Scroll automático para o final
+        terminal.scrollTop = terminal.scrollHeight;
+      };
+
+      socket.onclose = () => {
+        dot.classList.remove("connected");
+        statusText.textContent = "Desconectado";
+      };
+
+      socket.onerror = () => {
+        dot.classList.remove("connected");
+        statusText.textContent = "Erro na conexão";
+      };
+    }
+
+    function clearLogs() {
+      terminal.textContent = "";
+    }
+
+    connect();
+  </script>
+</body>
+</html>
