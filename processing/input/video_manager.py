@@ -43,7 +43,7 @@ def update_video_metadata(csv_path: str,line_number: int, metadata:ProcessingRes
 
     return csv_path
 
-def get_video_id_list(csv_path: str) -> dict:
+def get_video_dict(csv_path: str) -> dict:
     video_id_list = {}
     df = _get_csv_dataframe(csv_path)
     for i,d in df.iterrows():
