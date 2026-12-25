@@ -49,7 +49,7 @@ class AiOrchestrator:
             model: Agent = self.models[current_model]
             
             random_sleep = random.randint(MIN_WAIT,MAX_WAIT)
-            #time.sleep(random_sleep)
+            time.sleep(random_sleep)
             
             return model.chat(system_prompt,user_prompt)
         except Exception as e:
