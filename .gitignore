@@ -39,3 +39,6 @@ models_example
 data_ai/
 logs/
 volume/
+study_contents
+
+.env

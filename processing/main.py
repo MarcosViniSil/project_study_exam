@@ -61,11 +61,11 @@ def process_video(video_id: str) -> ProcessingResponse:
 
 video_errors_dict = {}
 error_count_per_csv = {}
-
+print("aqio")
 while(True):
     csv_files = read_files(CSV_FOLDER)
     all_files_processed = True
-
+    
     if len(error_count_per_csv) == len(csv_files):
         logger.info(f"All the csv files reached the limit of error, which is {MAX_ERRORS_PER_VIDEO}. So, the execution stopped")
         db.close()
