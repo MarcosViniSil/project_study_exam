@@ -65,6 +65,11 @@ error_count_per_csv = {}
 while(True):
     csv_files = read_files(CSV_FOLDER)
     all_files_processed = True
+
+    if not csv_files:
+        logger.info("No CSV files found to process.")
+        db.close()
+        break
     
     if len(error_count_per_csv) == len(csv_files):
         logger.info(f"All the csv files reached the limit of error, which is {MAX_ERRORS_PER_VIDEO}. So, the execution stopped")
@@ -84,7 +89,7 @@ while(True):
 
             for i, video_id in videos_dict.items():
                 try:
-                    if video_errors_dict.get(video_id,0) > MAX_ERRORS_PER_VIDEO:
+                    if video_errors_dict.get(video_id,0) >= MAX_ERRORS_PER_VIDEO:
                         continue
                     processing_response = process_video(video_id)
                     update_video_metadata(file_path,i,processing_response)
