@@ -42,3 +42,4 @@ volume/
 study_contents
 
 .env
+postgres

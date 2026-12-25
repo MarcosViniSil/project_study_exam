@@ -61,7 +61,7 @@ def process_video(video_id: str) -> ProcessingResponse:
 
 video_errors_dict = {}
 error_count_per_csv = {}
-print("aqio")
+
 while(True):
     csv_files = read_files(CSV_FOLDER)
     all_files_processed = True
