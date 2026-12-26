@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: study-sister-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: study_sister
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d study_sister"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+
+    image: maacosv/sister-backend
+    container_name: study-sister-backend
+    restart: unless-stopped
+    environment:
+      APP_NAME: Study Sister API
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/study_sister
+      DB_POOL_MIN_SIZE: "1"
+      DB_POOL_MAX_SIZE: "10"
+      DB_POOL_COMMAND_TIMEOUT: "30"
+    ports:
+      - "${BACKEND_PORT:-8001}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: maacosv/sister-frontend
+    container_name: study-sister-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
