@@ -1,11 +1,11 @@
 import { Link, Route, Routes } from "react-router-dom";
-import { AdminLayout } from "./components/AdminLayout";
-import { StudentLayout } from "./components/StudentLayout";
-import Curso from "./pages/Curso";
-import Entrar from "./pages/Entrar";
-import Gestao from "./pages/Gestao";
-import GestaoCurso from "./pages/GestaoCurso";
-import Home from "./pages/Home";
+import AdminPage from "./features/admin/AdminPage";
+import CourseEditorPage from "./features/admin/course-editor/CourseEditorPage";
+import EntrarPage from "./features/auth/EntrarPage";
+import HomePage from "./features/student/HomePage";
+import CoursePage from "./features/student/course/CoursePage";
+import { AdminLayout } from "./shared/components/AdminLayout";
+import { StudentLayout } from "./shared/components/StudentLayout";
 
 function NotFound() {
   return (
@@ -31,18 +31,18 @@ function NotFound() {
 export default function App() {
   return (
     <Routes>
-      <Route path="/entrar" element={<Entrar />} />
+      <Route path="/entrar" element={<EntrarPage />} />
 
       <Route element={<StudentLayout />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/cursos/:courseId" element={<Curso />} />
-        <Route path="/cursos/:courseId/aulas/:contentId" element={<Curso />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/cursos/:courseId" element={<CoursePage />} />
+        <Route path="/cursos/:courseId/aulas/:contentId" element={<CoursePage />} />
       </Route>
 
       {/* Área de gestão — alcançável apenas por esta URL, sem atalho no app. */}
       <Route path="/gestao" element={<AdminLayout />}>
-        <Route index element={<Gestao />} />
-        <Route path="cursos/:courseId" element={<GestaoCurso />} />
+        <Route index element={<AdminPage />} />
+        <Route path="cursos/:courseId" element={<CourseEditorPage />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />

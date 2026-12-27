@@ -1,33 +1,25 @@
 """FastAPI application entrypoint."""
 
 from contextlib import asynccontextmanager
+
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import (
-    alternatives,
-    answers,
-    contents,
-    courses,
-    enrollments,
-    health,
-    progress,
-    questions,
-    subjects,
-    users,
-    weeks,
-)
-from app.config import get_settings
-from app.db.errors import DatabaseError
-from app.db.pool import create_database
-from app.services.errors import ServiceError
+from app.core.config import get_settings
+from app.core.db import Database
+from app.core.errors import AppError
+from app.modules import health
+from app.modules.courses import router as courses_module
+from app.modules.learning import router as learning_module
+from app.modules.quiz import router as quiz_module
+from app.modules.users import router as users_module
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
-    app.state.db = await create_database(settings)
+    app.state.db = await Database.connect(settings)
     try:
         yield
     finally:
@@ -37,34 +29,14 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title=get_settings().app_name, lifespan=lifespan)
 
 app.include_router(health.router)
-app.include_router(users.router)
-app.include_router(courses.router)
-app.include_router(enrollments.router)
-app.include_router(weeks.router)
-app.include_router(subjects.router)
-app.include_router(contents.router)
-app.include_router(questions.router)
-app.include_router(alternatives.router)
-app.include_router(answers.router)
-app.include_router(progress.router)
+app.include_router(users_module.router)
+app.include_router(courses_module.router)
+app.include_router(quiz_module.router)
+app.include_router(learning_module.router)
 
 
-@app.exception_handler(DatabaseError)
-async def database_error_handler(
-    request: Request, exc: DatabaseError
-) -> JSONResponse:
-    """Translate domain database errors into HTTP responses."""
-    return JSONResponse(
-        status_code=exc.status_code,
-        content={"error": exc.code, "message": str(exc)},
-    )
-
-
-@app.exception_handler(ServiceError)
-async def service_error_handler(
-    request: Request, exc: ServiceError
-) -> JSONResponse:
-    """Translate service-layer errors into HTTP responses."""
+@app.exception_handler(AppError)
+async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
     return JSONResponse(
         status_code=exc.status_code,
         content={"error": exc.code, "message": str(exc)},
