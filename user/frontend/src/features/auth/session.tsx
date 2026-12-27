@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import type { User } from "../../shared/api/types";
+import { clearReviewDismissed } from "../student/reviews/motivation";
 
 const STORAGE_KEY = "study-sister.session";
 
@@ -45,15 +46,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(readSession);
 
   const signIn = useCallback((next: User) => {
+    clearReviewDismissed(next.id);
     const value: SessionUser = { id: next.id, name: next.name };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
     setUser(value);
   }, []);
 
   const signOut = useCallback(() => {
+    if (user) clearReviewDismissed(user.id);
     localStorage.removeItem(STORAGE_KEY);
     setUser(null);
-  }, []);
+  }, [user]);
 
   const value = useMemo(
     () => ({ user, signIn, signOut }),

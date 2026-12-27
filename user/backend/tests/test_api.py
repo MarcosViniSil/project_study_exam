@@ -291,7 +291,121 @@ class ApiRoutesTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertTrue(data["is_completed"])
         self.assertEqual(len(self.db.calls), 3)
+        self.assertIn("INTERVAL '1 day'", self.db.calls[0][1])
         self.assertIn("UPDATE user_courses", self.db.calls[2][1])
+
+    def test_due_reviews_returns_subject_content_and_stage(self) -> None:
+        user_id, course_id, week_id = uuid4(), uuid4(), uuid4()
+        subject_id, content_id, progress_id = uuid4(), uuid4(), uuid4()
+
+        self.db.queue(
+            [
+                {
+                    "progress_id": progress_id,
+                    "user_id": user_id,
+                    "course_id": course_id,
+                    "course_title": "Biologia",
+                    "week_id": week_id,
+                    "week_number": 1,
+                    "week_title": "Células",
+                    "subject_id": subject_id,
+                    "subject_title": "Citologia",
+                    "content_id": content_id,
+                    "content_title": "Membrana Plasmática",
+                    "content_type": "VIDEO",
+                    "completed_at": NOW,
+                    "review_stage": 0,
+                    "next_review_at": NOW,
+                },
+                {
+                    "progress_id": uuid4(),
+                    "user_id": user_id,
+                    "course_id": course_id,
+                    "course_title": "Biologia",
+                    "week_id": week_id,
+                    "week_number": 1,
+                    "week_title": "Células",
+                    "subject_id": subject_id,
+                    "subject_title": "Genética",
+                    "content_id": uuid4(),
+                    "content_title": "Leis de Mendel",
+                    "content_type": "TEXT",
+                    "completed_at": NOW,
+                    "review_stage": 1,
+                    "next_review_at": NOW,
+                },
+            ]
+        )
+
+        status, data = asyncio.run(
+            asgi_request("GET", "/reviews/due", query=f"user_id={user_id}")
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(len(data), 2)
+        self.assertEqual(data[0]["subject_title"], "Citologia")
+        self.assertEqual(data[0]["content_title"], "Membrana Plasmática")
+        self.assertEqual(data[0]["review_step"], 1)
+        self.assertEqual(data[0]["interval_label"], "1 dia")
+        self.assertEqual(data[1]["review_step"], 2)
+        self.assertEqual(data[1]["interval_label"], "7 dias")
+
+    def test_complete_review_advances_curve_and_handles_missing(self) -> None:
+        user_id, content_id, progress_id = uuid4(), uuid4(), uuid4()
+
+        # Stage 0 -> 1 (next: 7 dias)
+        self.db.queue(
+            {
+                "id": progress_id,
+                "content_id": content_id,
+                "review_stage": 1,
+                "next_review_at": NOW,
+                "last_reviewed_at": NOW,
+            }
+        )
+        status, data = asyncio.run(
+            asgi_request(
+                "POST",
+                "/reviews/complete",
+                body={"user_id": str(user_id), "content_id": str(content_id)},
+            )
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(data["review_stage"], 1)
+        self.assertEqual(data["next_interval_label"], "7 dias")
+
+        # Stage 2 -> 3 (finished)
+        self.db.queue(
+            {
+                "id": progress_id,
+                "content_id": content_id,
+                "review_stage": 3,
+                "next_review_at": None,
+                "last_reviewed_at": NOW,
+            }
+        )
+        status, data = asyncio.run(
+            asgi_request(
+                "POST",
+                "/reviews/complete",
+                body={"user_id": str(user_id), "content_id": str(content_id)},
+            )
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(data["review_stage"], 3)
+        self.assertIsNone(data["next_interval_label"])
+        self.assertIsNone(data["next_review_at"])
+
+        # Missing completed progress -> 404
+        self.db.queue(None)
+        status, data = asyncio.run(
+            asgi_request(
+                "POST",
+                "/reviews/complete",
+                body={"user_id": str(user_id), "content_id": str(content_id)},
+            )
+        )
+        self.assertEqual(status, 404)
+        self.assertEqual(data["error"], "not_found")
 
 
 if __name__ == "__main__":

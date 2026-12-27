@@ -97,7 +97,45 @@ export interface Progress {
   content_id: UUID;
   is_completed: boolean;
   completed_at: ISODate | null;
+  review_stage?: number;
+  next_review_at?: ISODate | null;
+  last_reviewed_at?: ISODate | null;
   updated_at: ISODate;
+}
+
+export interface DueReview {
+  progress_id: UUID;
+  user_id: UUID;
+  course_id: UUID;
+  course_title: string;
+  week_id: UUID;
+  week_number: number;
+  week_title: string;
+  subject_id: UUID;
+  subject_title: string;
+  content_id: UUID;
+  content_title: string;
+  content_type: ContentType;
+  completed_at: ISODate;
+  review_stage: number;
+  review_step: number;
+  total_steps: number;
+  interval_label: string;
+  next_review_at: ISODate;
+}
+
+export interface ReviewCompletePayload {
+  user_id: UUID;
+  content_id: UUID;
+}
+
+export interface ReviewCompleteResponse {
+  progress_id: UUID;
+  content_id: UUID;
+  review_stage: number;
+  next_review_at: ISODate | null;
+  last_reviewed_at: ISODate;
+  next_interval_label: string | null;
 }
 
 /* ---------- Aggregated responses ---------- */

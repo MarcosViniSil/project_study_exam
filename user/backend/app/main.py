@@ -20,6 +20,7 @@ from app.modules.users import router as users_module
 async def lifespan(app: FastAPI):
     settings = get_settings()
     app.state.db = await Database.connect(settings)
+    await app.state.db.ensure_review_schema()
     try:
         yield
     finally:

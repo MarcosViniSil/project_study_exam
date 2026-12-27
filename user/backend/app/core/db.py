@@ -50,6 +50,40 @@ class Database:
     async def close(self) -> None:
         await self._pool.close()
 
+    async def ensure_review_schema(self) -> None:
+        """Idempotently add forgetting-curve columns to existing databases."""
+        async with self.transaction() as conn:
+            await self.execute(
+                """
+                ALTER TABLE content_progress
+                    ADD COLUMN IF NOT EXISTS review_stage SMALLINT NOT NULL DEFAULT 0,
+                    ADD COLUMN IF NOT EXISTS next_review_at TIMESTAMPTZ,
+                    ADD COLUMN IF NOT EXISTS last_reviewed_at TIMESTAMPTZ
+                """,
+                conn=conn,
+            )
+            await self.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_content_progress_due_reviews
+                    ON content_progress(user_id, next_review_at)
+                    WHERE is_completed = TRUE
+                      AND review_stage < 3
+                      AND next_review_at IS NOT NULL
+                """,
+                conn=conn,
+            )
+            await self.execute(
+                """
+                UPDATE content_progress
+                SET next_review_at = completed_at + INTERVAL '1 day'
+                WHERE is_completed = TRUE
+                  AND completed_at IS NOT NULL
+                  AND review_stage = 0
+                  AND next_review_at IS NULL
+                """,
+                conn=conn,
+            )
+
     @asynccontextmanager
     async def connection(self) -> AsyncIterator[asyncpg.Connection]:
         try:

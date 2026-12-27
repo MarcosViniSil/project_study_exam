@@ -469,6 +469,172 @@
   background: #f7e6df;
 }
 
+/* Forgetting-curve review reminder modal & lesson banner */
+.review-pill {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(20, 20, 19, 0.56);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  padding: var(--space-24);
+}
+
+.modal {
+  width: 100%;
+  max-width: 640px;
+  max-height: min(86vh, 760px);
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--stone);
+  border-radius: var(--r-card);
+  padding: var(--space-32);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  box-shadow: 0 24px 60px rgba(20, 20, 19, 0.24);
+}
+
+.modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.modal__title {
+  font-family: var(--serif);
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+.modal__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  flex-wrap: wrap;
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--stone);
+}
+
+.review-motivation {
+  background: var(--feature);
+  border-radius: var(--r-xl);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.review-motivation p {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--slate-dark);
+}
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.review-card {
+  background: var(--canvas);
+  border: 1px solid var(--stone);
+  border-radius: var(--r-xl);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-card__subject {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--slate-medium);
+}
+
+.review-card__content {
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.review-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+
+.review-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.review-step {
+  font-family: var(--sans);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--stone);
+  color: var(--cloud-dark);
+  background: var(--card);
+}
+
+.review-step.is-done {
+  background: var(--slate-dark);
+  border-color: var(--slate-dark);
+  color: var(--ivory-light);
+}
+
+.review-step.is-current {
+  background: var(--feature);
+  border-color: var(--clay);
+  color: var(--slate-dark);
+  font-weight: 600;
+}
+
+.review-card__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.review-banner {
+  background: var(--feature);
+  border: 1px solid var(--clay);
+  border-radius: var(--r-xl);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  flex-wrap: wrap;
+}
+
+.review-banner__text {
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.45;
+  margin-top: 6px;
+  max-width: 56ch;
+}
+
 @media (max-width: 1024px) {
   .hero__grid { grid-template-columns: 1fr; gap: var(--space-32); }
   .course-grid { grid-template-columns: repeat(2, 1fr); }
@@ -482,4 +648,6 @@
   .course-grid { grid-template-columns: 1fr; }
   .hero { padding: var(--space-48) 0 var(--space-24); }
   .auth__panel { padding: var(--space-24); }
+  .modal-backdrop { padding: var(--space-12); }
+  .modal { padding: var(--space-24); }
 }

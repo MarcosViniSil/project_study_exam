@@ -1,5 +1,13 @@
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, NavLink, Navigate, Outlet, useNavigate } from "react-router-dom";
 import { useSession } from "../../features/auth/session";
+import { ReviewReminderModal } from "../../features/student/reviews/ReviewReminderModal";
+import {
+  dismissReviewForSession,
+  isReviewDismissedThisSession,
+} from "../../features/student/reviews/motivation";
+import { reviewsApi } from "../api/endpoints";
 import { initials } from "../lib/format";
 
 function Footer() {
@@ -58,9 +66,30 @@ function Footer() {
 export function StudentLayout() {
   const { user, signOut } = useSession();
   const navigate = useNavigate();
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const { data: dueReviews = [] } = useQuery({
+    queryKey: ["due-reviews", user?.id],
+    queryFn: () => reviewsApi.listDue(user!.id),
+    enabled: Boolean(user?.id),
+  });
+
+  useEffect(() => {
+    if (!user) return;
+    if (dueReviews.length > 0 && !isReviewDismissedThisSession(user.id)) {
+      setModalOpen(true);
+    } else if (dueReviews.length === 0) {
+      setModalOpen(false);
+    }
+  }, [user, dueReviews.length]);
 
   if (!user) {
     return <Navigate to="/entrar" replace />;
+  }
+
+  function handleCloseModal() {
+    dismissReviewForSession(user!.id);
+    setModalOpen(false);
   }
 
   return (
@@ -90,6 +119,17 @@ export function StudentLayout() {
           </nav>
 
           <div className="nav__aside">
+            {dueReviews.length > 0 ? (
+              <button
+                type="button"
+                className="btn btn--outline btn--sm review-pill"
+                onClick={() => setModalOpen(true)}
+                title="Abrir lembretes de revisão"
+              >
+                <span className="dot" aria-hidden />
+                Revisões ({dueReviews.length})
+              </button>
+            ) : null}
             <span className="avatar" aria-hidden>
               {initials(user.name)}
             </span>
@@ -111,6 +151,14 @@ export function StudentLayout() {
       <main className="app-main" id="conteudo">
         <Outlet />
       </main>
+
+      <ReviewReminderModal
+        open={modalOpen}
+        userId={user.id}
+        userName={user.name}
+        reviews={dueReviews}
+        onClose={handleCloseModal}
+      />
 
       <Footer />
     </div>

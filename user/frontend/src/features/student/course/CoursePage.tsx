@@ -5,6 +5,7 @@ import {
   coursesApi,
   enrollmentsApi,
   progressApi,
+  reviewsApi,
 } from "../../../shared/api/endpoints";
 import {
   EmptyState,
@@ -13,6 +14,7 @@ import {
 } from "../../../shared/components/States";
 import { CONTENT_TYPE_LABEL, errorMessage } from "../../../shared/lib/format";
 import { useSession } from "../../auth/session";
+import { pickMotivationMessage } from "../reviews/motivation";
 import { CourseEnrollGate } from "./CourseEnrollGate";
 import { CourseTrail } from "./CourseTrail";
 import { LessonMedia } from "./LessonMedia";
@@ -36,9 +38,15 @@ export default function CoursePage() {
     queryFn: () => coursesApi.getTrail(courseId!, user!.id),
   });
 
+  const { data: dueReviews = [] } = useQuery({
+    queryKey: ["due-reviews", user!.id],
+    queryFn: () => reviewsApi.listDue(user!.id),
+  });
+
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: trailQueryKey });
     queryClient.invalidateQueries({ queryKey: ["home", user!.id] });
+    queryClient.invalidateQueries({ queryKey: ["due-reviews", user!.id] });
   };
 
   const enrollMutation = useMutation({
@@ -64,6 +72,12 @@ export default function CoursePage() {
   const completeWeekMutation = useMutation({
     mutationFn: (weekId: string) =>
       progressApi.completeWeek({ user_id: user!.id, week_id: weekId }),
+    onSuccess: invalidate,
+  });
+
+  const completeReviewMutation = useMutation({
+    mutationFn: (id: string) =>
+      reviewsApi.complete({ user_id: user!.id, content_id: id }),
     onSuccess: invalidate,
   });
 
@@ -104,12 +118,19 @@ export default function CoursePage() {
   }
 
   const mutating =
-    completeLessonMutation.isPending || completeWeekMutation.isPending;
+    completeLessonMutation.isPending ||
+    completeWeekMutation.isPending ||
+    completeReviewMutation.isPending;
   const actionError =
-    completeLessonMutation.error ?? completeWeekMutation.error;
+    completeLessonMutation.error ??
+    completeWeekMutation.error ??
+    completeReviewMutation.error;
   const selectedDone = selected
     ? trail.completedIds.has(selected.content.id)
     : false;
+  const pendingReview = selected
+    ? dueReviews.find((item) => item.content_id === selected.content.id) ?? null
+    : null;
 
   return (
     <div className="container">
@@ -177,6 +198,36 @@ export default function CoursePage() {
                   </span>
                 </div>
               </div>
+
+              {pendingReview ? (
+                <div className="review-banner" role="status">
+                  <div>
+                    <div className="eyebrow">
+                      {pendingReview.review_step}ª revisão ·{" "}
+                      {pendingReview.interval_label}
+                    </div>
+                    <p className="review-banner__text">
+                      {pickMotivationMessage(pendingReview.content_id)}
+                    </p>
+                    <p className="body-sm muted mt-8">
+                      Disciplina: <strong>{pendingReview.subject_title}</strong>{" "}
+                      · Conteúdo: <strong>{pendingReview.content_title}</strong>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn--clay btn--sm"
+                    disabled={completeReviewMutation.isPending}
+                    onClick={() =>
+                      completeReviewMutation.mutate(pendingReview.content_id)
+                    }
+                  >
+                    {completeReviewMutation.isPending
+                      ? "Salvando…"
+                      : "Concluir revisão"}
+                  </button>
+                </div>
+              ) : null}
 
               <LessonMedia content={selected.content} />
 

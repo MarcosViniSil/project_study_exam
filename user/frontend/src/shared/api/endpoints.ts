@@ -13,6 +13,7 @@ import type {
   CourseCreate,
   CourseTrail,
   CourseUpdate,
+  DueReview,
   Enrollment,
   EnrollmentCreate,
   EnrollmentStatus,
@@ -23,6 +24,8 @@ import type {
   QuestionCreate,
   QuestionUpdate,
   QuizQuestion,
+  ReviewCompletePayload,
+  ReviewCompleteResponse,
   Subject,
   SubjectCreate,
   SubjectUpdate,
@@ -136,4 +139,11 @@ export const progressApi = {
   upsert: (payload: ProgressUpsert) => http.put<Progress>("/progress", payload),
   completeWeek: (payload: CompleteWeekPayload) =>
     http.post<Progress[]>("/progress/complete-week", payload),
+};
+
+export const reviewsApi = {
+  listDue: (userId: UUID) =>
+    http.get<DueReview[]>(`/reviews/due${qs({ user_id: userId })}`),
+  complete: (payload: ReviewCompletePayload) =>
+    http.post<ReviewCompleteResponse>("/reviews/complete", payload),
 };

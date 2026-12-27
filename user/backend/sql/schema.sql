@@ -209,6 +209,9 @@ CREATE TABLE content_progress (
     content_id UUID NOT NULL,
     is_completed BOOLEAN NOT NULL DEFAULT FALSE,
     completed_at TIMESTAMPTZ,
+    review_stage SMALLINT NOT NULL DEFAULT 0,
+    next_review_at TIMESTAMPTZ,
+    last_reviewed_at TIMESTAMPTZ,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT fk_content_progress_user
@@ -222,9 +225,14 @@ CREATE TABLE content_progress (
             (is_completed = FALSE AND completed_at IS NULL)
             OR
             (is_completed = TRUE AND completed_at IS NOT NULL)
-        )
+        ),
+    CONSTRAINT chk_content_progress_review_stage
+        CHECK (review_stage BETWEEN 0 AND 3)
 );
 
 CREATE INDEX idx_content_progress_user_id ON content_progress(user_id);
 CREATE INDEX idx_content_progress_content_id ON content_progress(content_id);
+CREATE INDEX idx_content_progress_due_reviews
+    ON content_progress(user_id, next_review_at)
+    WHERE is_completed = TRUE AND review_stage < 3 AND next_review_at IS NOT NULL;
 
