@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
+import asyncio
+import urllib.error
+import urllib.request
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
 
+from app.core.config import get_settings
 from app.core.db import Database, build_update, build_where, clean_update, get_db
-from app.core.errors import NotFoundError, ValidationError
+from app.core.errors import AppError, NotFoundError, ValidationError
 from app.modules.courses.schemas import (
     Content,
     ContentCreate,
+    ContentSummary,
     ContentType,
     ContentUpdate,
     Course,
@@ -37,7 +42,7 @@ _WEEK_COLS = "id, course_id, title, description, week_number, created_at"
 _SUBJECT_COLS = "id, week_id, title, description, position, created_at"
 _CONTENT_COLS = (
     "id, subject_id, title, description, content_type, video_url, "
-    "position, is_active, created_at, updated_at"
+    "summary_path, position, is_active, created_at, updated_at"
 )
 _URL_REQUIRED_TYPES = (ContentType.VIDEO, ContentType.EXTERNAL_LINK)
 
@@ -47,6 +52,41 @@ def _validate_content_url(content_type: ContentType, video_url: str | None) -> N
         raise ValidationError(
             "video_url is required for VIDEO and EXTERNAL_LINK contents"
         )
+
+
+def _normalize_summary_path(summary_path: str | None) -> str | None:
+    if summary_path is None:
+        return None
+    cleaned = summary_path.strip()
+    return cleaned or None
+
+
+def _fetch_summary_markdown_sync(url: str, timeout: float) -> str:
+    req = urllib.request.Request(
+        url,
+        headers={"Accept": "text/markdown, text/plain;q=0.9, */*;q=0.8"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            return response.read().decode("utf-8")
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            raise NotFoundError("summary file not found in bucket") from exc
+        raise AppError(
+            f"failed to fetch summary file (HTTP {exc.code})",
+            status_code=502,
+            code="summary_fetch_error",
+        ) from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise AppError(
+            "could not reach summary storage bucket",
+            status_code=502,
+            code="summary_fetch_error",
+        ) from exc
+
+
+async def _fetch_summary_markdown(url: str, timeout: float) -> str:
+    return await asyncio.to_thread(_fetch_summary_markdown_sync, url, timeout)
 
 
 # ------------------------------------------------------------
@@ -132,6 +172,7 @@ async def get_course_trail(
             c.description   AS c_description,
             c.content_type  AS c_content_type,
             c.video_url     AS c_video_url,
+            c.summary_path  AS c_summary_path,
             c.position      AS c_position,
             c.is_active     AS c_is_active,
             c.created_at    AS c_created_at,
@@ -172,6 +213,7 @@ async def get_course_trail(
                 description=row["c_description"],
                 content_type=row["c_content_type"],
                 video_url=row["c_video_url"],
+                summary_path=row["c_summary_path"],
                 position=row["c_position"],
                 is_active=row["c_is_active"],
                 created_at=row["c_created_at"],
@@ -448,6 +490,64 @@ async def get_content(
     return Content(**dict(row))
 
 
+@contents_router.get("/{content_id}/summary", response_model=ContentSummary)
+async def get_content_summary(
+    content_id: UUID,
+    db: Database = Depends(get_db),
+) -> ContentSummary:
+    """Fetch a content's markdown summary from the configured bucket with subject and course metadata."""
+    row = await db.fetchrow(
+        """
+        SELECT
+            c.id           AS content_id,
+            c.title        AS content_title,
+            c.content_type AS content_type,
+            c.summary_path AS summary_path,
+            s.id           AS subject_id,
+            s.title        AS subject_title,
+            w.id           AS week_id,
+            w.week_number  AS week_number,
+            w.title        AS week_title,
+            co.id          AS course_id,
+            co.title       AS course_title
+        FROM contents c
+        JOIN subjects s ON s.id = c.subject_id
+        JOIN weeks w ON w.id = s.week_id
+        JOIN courses co ON co.id = w.course_id
+        WHERE c.id = $1
+        """,
+        content_id,
+    )
+    if row is None:
+        raise NotFoundError("content not found")
+
+    summary_path = _normalize_summary_path(row["summary_path"])
+    if not summary_path:
+        raise NotFoundError("summary not available for this content")
+
+    settings = get_settings()
+    summary_url = settings.build_summary_url(summary_path)
+    markdown = await _fetch_summary_markdown(
+        summary_url, settings.summary_fetch_timeout
+    )
+
+    return ContentSummary(
+        content_id=row["content_id"],
+        content_title=row["content_title"],
+        content_type=row["content_type"],
+        subject_id=row["subject_id"],
+        subject_title=row["subject_title"],
+        week_id=row["week_id"],
+        week_number=row["week_number"],
+        week_title=row["week_title"],
+        course_id=row["course_id"],
+        course_title=row["course_title"],
+        summary_path=summary_path,
+        summary_url=summary_url,
+        markdown=markdown,
+    )
+
+
 @contents_router.post(
     "", response_model=Content, status_code=status.HTTP_201_CREATED
 )
@@ -455,15 +555,17 @@ async def create_content(
     payload: ContentCreate, db: Database = Depends(get_db)
 ) -> Content:
     _validate_content_url(payload.content_type, payload.video_url)
+    summary_path = _normalize_summary_path(payload.summary_path)
     row = await db.fetchrow(
         f"INSERT INTO contents "
-        f"(subject_id, title, description, content_type, video_url, position, is_active) "
-        f"VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING {_CONTENT_COLS}",
+        f"(subject_id, title, description, content_type, video_url, summary_path, position, is_active) "
+        f"VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING {_CONTENT_COLS}",
         payload.subject_id,
         payload.title,
         payload.description,
         payload.content_type.value,
         payload.video_url,
+        summary_path,
         payload.position,
         payload.is_active,
     )
@@ -476,10 +578,13 @@ async def update_content(
 ) -> Content:
     data = clean_update(
         payload.model_dump(exclude_unset=True),
-        nullable=frozenset({"description", "video_url"}),
+        nullable=frozenset({"description", "video_url", "summary_path"}),
     )
     if not data:
         return await get_content(content_id, db)
+
+    if "summary_path" in data:
+        data["summary_path"] = _normalize_summary_path(data["summary_path"])
 
     current = await get_content(content_id, db)
     content_type = data.get("content_type", current.content_type)

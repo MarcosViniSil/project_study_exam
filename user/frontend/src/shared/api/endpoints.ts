@@ -8,6 +8,7 @@ import type {
   CompleteWeekPayload,
   Content,
   ContentCreate,
+  ContentSummary,
   ContentUpdate,
   Course,
   CourseCreate,
@@ -102,6 +103,8 @@ export const contentsApi = {
   }) => http.get<Content[]>(`/contents${qs(params)}`),
   getQuiz: (contentId: UUID) =>
     http.get<QuizQuestion[]>(`/contents/${contentId}/quiz`),
+  getSummary: (contentId: UUID) =>
+    http.get<ContentSummary>(`/contents/${contentId}/summary`),
   create: (payload: ContentCreate) => http.post<Content>("/contents", payload),
   update: (id: UUID, payload: ContentUpdate) =>
     http.patch<Content>(`/contents/${id}`, payload),

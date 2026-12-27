@@ -17,6 +17,20 @@ class Settings(BaseSettings):
     db_pool_min_size: int = 1
     db_pool_max_size: int = 10
     db_pool_command_timeout: float = 30.0
+    summary_bucket_host: str = "localhost"
+    summary_bucket_port: int = 4566
+    summary_bucket_name: str = "summaries"
+    summary_fetch_timeout: float = 10.0
+
+    def build_summary_url(self, summary_path: str) -> str:
+        clean_path = summary_path.strip().lstrip("/")
+        host = self.summary_bucket_host.strip().rstrip("/")
+        bucket = self.summary_bucket_name.strip().strip("/")
+        if host.startswith(("http://", "https://")):
+            base = f"{host}:{self.summary_bucket_port}"
+        else:
+            base = f"http://{host}:{self.summary_bucket_port}"
+        return f"{base}/{bucket}/{clean_path}"
 
 
 @lru_cache

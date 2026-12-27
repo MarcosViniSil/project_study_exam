@@ -119,6 +119,7 @@ CREATE TABLE contents (
     description TEXT,
     content_type content_type NOT NULL DEFAULT 'VIDEO',
     video_url TEXT,
+    summary_path TEXT,
     position INTEGER NOT NULL DEFAULT 0,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

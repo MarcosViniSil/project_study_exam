@@ -27,6 +27,7 @@ export function ContentsSection({ subjectId }: { subjectId: string }) {
   const [title, setTitle] = useState("");
   const [contentType, setContentType] = useState<ContentType>("VIDEO");
   const [videoUrl, setVideoUrl] = useState("");
+  const [summaryPath, setSummaryPath] = useState("");
   const [position, setPosition] = useState("");
 
   const createMutation = useMutation({
@@ -36,6 +37,7 @@ export function ContentsSection({ subjectId }: { subjectId: string }) {
         title: title.trim(),
         content_type: contentType,
         video_url: videoUrl.trim() || null,
+        summary_path: summaryPath.trim() || null,
         position: Number(position),
         is_active: true,
       }),
@@ -50,6 +52,7 @@ export function ContentsSection({ subjectId }: { subjectId: string }) {
     setTitle("");
     setContentType("VIDEO");
     setVideoUrl("");
+    setSummaryPath("");
     setPosition(String(nextPosition(contents)));
     createMutation.reset();
   }
@@ -124,6 +127,15 @@ export function ContentsSection({ subjectId }: { subjectId: string }) {
               />
             </label>
           </div>
+          <label className="field">
+            <span className="field__label">Caminho do resumo (.md)</span>
+            <input
+              className="input"
+              value={summaryPath}
+              onChange={(e) => setSummaryPath(e.target.value)}
+              placeholder="id_do_video/summary/id_do_video.md"
+            />
+          </label>
           {createMutation.error ? (
             <p className="error-text">{errorMessage(createMutation.error)}</p>
           ) : null}
@@ -180,6 +192,7 @@ function ContentItem({
     content.content_type,
   );
   const [videoUrl, setVideoUrl] = useState(content.video_url ?? "");
+  const [summaryPath, setSummaryPath] = useState(content.summary_path ?? "");
   const [position, setPosition] = useState(String(content.position));
   const [isActive, setIsActive] = useState(content.is_active);
 
@@ -190,6 +203,7 @@ function ContentItem({
         description: description.trim() || null,
         content_type: contentType,
         video_url: videoUrl.trim() || null,
+        summary_path: summaryPath.trim() || null,
         position: Number(position),
         is_active: isActive,
       }),
@@ -303,6 +317,15 @@ function ContentItem({
               />
             </label>
           </div>
+          <label className="field">
+            <span className="field__label">Caminho do resumo (.md)</span>
+            <input
+              className="input"
+              value={summaryPath}
+              onChange={(e) => setSummaryPath(e.target.value)}
+              placeholder="id_do_video/summary/id_do_video.md"
+            />
+          </label>
           <label className="checkbox">
             <input
               type="checkbox"

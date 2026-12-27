@@ -58,10 +58,27 @@ export interface Content {
   description: string | null;
   content_type: ContentType;
   video_url: string | null;
+  summary_path: string | null;
   position: number;
   is_active: boolean;
   created_at: ISODate;
   updated_at: ISODate;
+}
+
+export interface ContentSummary {
+  content_id: UUID;
+  content_title: string;
+  content_type: ContentType;
+  subject_id: UUID;
+  subject_title: string;
+  week_id: UUID;
+  week_number: number;
+  week_title: string;
+  course_id: UUID;
+  course_title: string;
+  summary_path: string;
+  summary_url: string;
+  markdown: string;
 }
 
 export interface Question {
@@ -215,6 +232,7 @@ export interface ContentCreate {
   description?: string | null;
   content_type?: ContentType;
   video_url?: string | null;
+  summary_path?: string | null;
   position?: number;
   is_active?: boolean;
 }

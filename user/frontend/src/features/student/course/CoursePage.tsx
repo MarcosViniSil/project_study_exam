@@ -196,6 +196,14 @@ export default function CoursePage() {
                     />
                     {selectedDone ? "Aula concluída" : "Aula atual"}
                   </span>
+                  {selected.content.summary_path ? (
+                    <Link
+                      to={`/cursos/${courseId}/aulas/${selected.content.id}/resumo`}
+                      className="btn btn--outline btn--sm"
+                    >
+                      Ver resumo da aula
+                    </Link>
+                  ) : null}
                 </div>
               </div>
 
@@ -274,6 +282,25 @@ export default function CoursePage() {
 
               {actionError ? (
                 <ErrorNotice message={errorMessage(actionError)} />
+              ) : null}
+
+              {selected.content.summary_path ? (
+                <div className="summary-callout">
+                  <div>
+                    <div className="eyebrow">Resumo da aula</div>
+                    <p className="summary-callout__text">
+                      Consulte o resumo de{" "}
+                      <strong>{selected.content.title}</strong> ({selected.subject.title})
+                      para revisar os pontos principais.
+                    </p>
+                  </div>
+                  <Link
+                    to={`/cursos/${courseId}/aulas/${selected.content.id}/resumo`}
+                    className="btn btn--filled btn--sm"
+                  >
+                    Abrir resumo →
+                  </Link>
+                </div>
               ) : null}
 
               <Quiz content={selected.content} userId={user!.id} />

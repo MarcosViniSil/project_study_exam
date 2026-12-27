@@ -92,6 +92,7 @@ class ContentCreate(BaseModel):
     description: str | None = None
     content_type: ContentType = ContentType.VIDEO
     video_url: str | None = None
+    summary_path: str | None = None
     position: int = Field(default=0, ge=0)
     is_active: bool = True
 
@@ -101,6 +102,7 @@ class ContentUpdate(BaseModel):
     description: str | None = None
     content_type: ContentType | None = None
     video_url: str | None = None
+    summary_path: str | None = None
     position: int | None = Field(default=None, ge=0)
     is_active: bool | None = None
 
@@ -112,10 +114,27 @@ class Content(BaseModel):
     description: str | None
     content_type: ContentType
     video_url: str | None
+    summary_path: str | None = None
     position: int
     is_active: bool
     created_at: datetime
     updated_at: datetime
+
+
+class ContentSummary(BaseModel):
+    content_id: UUID
+    content_title: str
+    content_type: ContentType
+    subject_id: UUID
+    subject_title: str
+    week_id: UUID
+    week_number: int
+    week_title: str
+    course_id: UUID
+    course_title: str
+    summary_path: str
+    summary_url: str
+    markdown: str
 
 
 class TrailLesson(BaseModel):

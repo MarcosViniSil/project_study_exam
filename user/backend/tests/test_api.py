@@ -12,8 +12,10 @@ import unittest
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
+from unittest.mock import AsyncMock, patch
 from uuid import UUID, uuid4
 
+from app.core.config import Settings
 from app.core.db import build_update, build_where, clean_update, get_db
 from app.core.errors import DatabaseUnavailableError
 from app.main import app
@@ -128,6 +130,22 @@ class CoreHelpersTest(unittest.TestCase):
         self.assertEqual(parts[0], "scrypt")
         self.assertEqual(len(parts), 6)
 
+    def test_build_summary_url_uses_env_settings(self) -> None:
+        settings = Settings(
+            summary_bucket_host="192.168.0.10",
+            summary_bucket_port=4566,
+            summary_bucket_name="my-bucket",
+        )
+        url = settings.build_summary_url("abc123/summary/abc123.md")
+        self.assertEqual(
+            url,
+            "http://192.168.0.10:4566/my-bucket/abc123/summary/abc123.md",
+        )
+        self.assertEqual(
+            settings.build_summary_url("/abc123/summary/abc123.md"),
+            "http://192.168.0.10:4566/my-bucket/abc123/summary/abc123.md",
+        )
+
 
 class ApiRoutesTest(unittest.TestCase):
     def setUp(self) -> None:
@@ -189,6 +207,7 @@ class ApiRoutesTest(unittest.TestCase):
                     "c_description": None,
                     "c_content_type": "VIDEO",
                     "c_video_url": "https://youtu.be/abc",
+                    "c_summary_path": "abc/summary/abc.md",
                     "c_position": 0,
                     "c_is_active": True,
                     "c_created_at": NOW,
@@ -204,6 +223,10 @@ class ApiRoutesTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(data["course"]["title"], "Python")
         self.assertEqual(len(data["items"]), 1)
+        self.assertEqual(
+            data["items"][0]["content"]["summary_path"],
+            "abc/summary/abc.md",
+        )
         self.assertEqual(data["completed_content_ids"], [str(content_id)])
 
     def test_lesson_quiz_groups_alternatives(self) -> None:
@@ -403,6 +426,91 @@ class ApiRoutesTest(unittest.TestCase):
                 "/reviews/complete",
                 body={"user_id": str(user_id), "content_id": str(content_id)},
             )
+        )
+        self.assertEqual(status, 404)
+        self.assertEqual(data["error"], "not_found")
+
+    def test_content_summary_serves_markdown_with_context(self) -> None:
+        course_id, week_id, subject_id, content_id = (
+            uuid4(),
+            uuid4(),
+            uuid4(),
+            uuid4(),
+        )
+        self.db.queue(
+            {
+                "content_id": content_id,
+                "content_title": "Membrana Plasmática",
+                "content_type": "VIDEO",
+                "summary_path": "vid123/summary/vid123.md",
+                "subject_id": subject_id,
+                "subject_title": "Citologia",
+                "week_id": week_id,
+                "week_number": 2,
+                "week_title": "Biologia Celular",
+                "course_id": course_id,
+                "course_title": "Biologia",
+            }
+        )
+
+        custom_settings = Settings(
+            summary_bucket_host="10.0.0.5",
+            summary_bucket_port=4566,
+            summary_bucket_name="study-bucket",
+        )
+        with (
+            patch(
+                "app.modules.courses.router.get_settings",
+                return_value=custom_settings,
+            ),
+            patch(
+                "app.modules.courses.router._fetch_summary_markdown",
+                new=AsyncMock(return_value="# Resumo\n\nConteúdo em **markdown**."),
+            ) as mock_fetch,
+        ):
+            status, data = asyncio.run(
+                asgi_request("GET", f"/contents/{content_id}/summary")
+            )
+
+        self.assertEqual(status, 200)
+        self.assertEqual(data["subject_title"], "Citologia")
+        self.assertEqual(data["content_title"], "Membrana Plasmática")
+        self.assertEqual(
+            data["summary_url"],
+            "http://10.0.0.5:4566/study-bucket/vid123/summary/vid123.md",
+        )
+        self.assertEqual(data["markdown"], "# Resumo\n\nConteúdo em **markdown**.")
+        mock_fetch.assert_awaited_once_with(
+            "http://10.0.0.5:4566/study-bucket/vid123/summary/vid123.md",
+            custom_settings.summary_fetch_timeout,
+        )
+
+    def test_content_summary_returns_404_when_missing(self) -> None:
+        content_id = uuid4()
+        self.db.queue(None)
+        status, data = asyncio.run(
+            asgi_request("GET", f"/contents/{content_id}/summary")
+        )
+        self.assertEqual(status, 404)
+        self.assertEqual(data["error"], "not_found")
+
+        self.db.queue(
+            {
+                "content_id": content_id,
+                "content_title": "Sem resumo",
+                "content_type": "VIDEO",
+                "summary_path": None,
+                "subject_id": uuid4(),
+                "subject_title": "Física",
+                "week_id": uuid4(),
+                "week_number": 1,
+                "week_title": "Cinemática",
+                "course_id": uuid4(),
+                "course_title": "Física",
+            }
+        )
+        status, data = asyncio.run(
+            asgi_request("GET", f"/contents/{content_id}/summary")
         )
         self.assertEqual(status, 404)
         self.assertEqual(data["error"], "not_found")

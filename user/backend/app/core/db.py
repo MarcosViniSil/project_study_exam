@@ -84,6 +84,15 @@ class Database:
                 conn=conn,
             )
 
+    async def ensure_summary_schema(self) -> None:
+        """Idempotently add summary_path column to contents on existing databases."""
+        await self.execute(
+            """
+            ALTER TABLE contents
+                ADD COLUMN IF NOT EXISTS summary_path TEXT
+            """
+        )
+
     @asynccontextmanager
     async def connection(self) -> AsyncIterator[asyncpg.Connection]:
         try:

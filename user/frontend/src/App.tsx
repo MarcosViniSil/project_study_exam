@@ -4,6 +4,7 @@ import CourseEditorPage from "./features/admin/course-editor/CourseEditorPage";
 import EntrarPage from "./features/auth/EntrarPage";
 import HomePage from "./features/student/HomePage";
 import CoursePage from "./features/student/course/CoursePage";
+import SummaryPage from "./features/student/course/SummaryPage";
 import { AdminLayout } from "./shared/components/AdminLayout";
 import { StudentLayout } from "./shared/components/StudentLayout";
 
@@ -37,6 +38,11 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/cursos/:courseId" element={<CoursePage />} />
         <Route path="/cursos/:courseId/aulas/:contentId" element={<CoursePage />} />
+        <Route
+          path="/cursos/:courseId/aulas/:contentId/resumo"
+          element={<SummaryPage />}
+        />
+        <Route path="/aulas/:contentId/resumo" element={<SummaryPage />} />
       </Route>
 
       {/* Área de gestão — alcançável apenas por esta URL, sem atalho no app. */}
