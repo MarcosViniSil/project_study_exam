@@ -41,7 +41,7 @@ class AiOrchestrator:
         rounds_dict = {i: provider for i, provider in enumerate(providers)}
         
         self.models = rounds_dict
-        self.current = random.choice(range(len(self.models)))
+        self.current = 2
 
     def chat_llm(self, system_prompt: str, user_prompt: str) -> Answer:
         try:
