@@ -8,10 +8,10 @@ LOGS_PATH = Path("../../logs")
 
 def get_latest_log() -> Path | None:
     log_files = list(LOGS_PATH.rglob("*.log"))
-    print("log_files ",log_files)
     if not log_files:
         return None
-    return max(log_files, key=lambda f: f.name)
+    
+    return max(log_files, key=lambda f: f.parent.name)
 
 @app.websocket("/ws/logs")
 async def websocket_logs(websocket: WebSocket):
