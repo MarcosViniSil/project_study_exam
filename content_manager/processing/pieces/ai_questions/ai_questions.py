@@ -124,6 +124,7 @@ class AiQuestions:
                 f"The following error occurred when trying send audio questions to the bucket: {str(e)}",
                 extra={"video_id": video_id, "key": key},
             )
+            raise e
     
     def _save_questions_path(self, video_id: str, questions_path: str) -> None:
         try:

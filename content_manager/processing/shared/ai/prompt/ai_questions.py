@@ -308,12 +308,9 @@ Analise cuidadosamente a transcrição e gere seis questões seguindo rigorosame
 O conjunto deve funcionar como uma pequena experiência de aprendizagem: primeiro verificar se o aluno aprendeu, depois verificar se consegue utilizar o que aprendeu para resolver questões semelhantes às da prova.
 
 **Não sacrifique a fidelidade ao conteúdo da aula para criar uma questão aparentemente mais difícil. O objetivo é preparar o aluno para a prova utilizando o que ele acabou de estudar.**
-
-
 """
 
 USER_PROMPT_AI_QUESTIONS = """"
 Trascrição do vídeo:
 {transcription}
-
 """
