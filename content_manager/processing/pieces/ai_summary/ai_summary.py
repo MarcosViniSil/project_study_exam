@@ -140,5 +140,5 @@ class AiSummary:
         )
         self.executionRegistration._register_error(msg, self.tracking_id, self.started_at,ExecutionType.AI_CONTENT_SUMMARY, extra=extra)
         raise DomainException(
-            f"There was an error when trying to summary audio. Tracking_id: {self.tracking_id}"
+            f"There was an error when trying to summary audio. Tracking_id: {self.tracking_id} error: {msg}"
         )

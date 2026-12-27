@@ -69,9 +69,6 @@ class AiQuestions:
 
         return AiQuestionsResponse(video_id=video_id,questions_path=questions_path,tracking_id=self.tracking_id) 
 
-
-
-
     def _is_audio_questions_already_generated(self,video_id: str) -> bool:
         result = self.db.fetch_one(
             "SELECT COUNT(*) AS video_questions_count FROM video_study WHERE video_id = %s AND questions_path IS NOT NULL",
@@ -141,7 +138,7 @@ class AiQuestions:
         logger.error(
             "Audio summary flow failed",
         )
-        self.executionRegistration._register_error(msg, self.tracking_id, self.started_at,ExecutionType.AI_CONTENT_SUMMARY, extra=extra)
+        self.executionRegistration._register_error(msg, self.tracking_id, self.started_at,ExecutionType.AI_CONTENT_QUESTIONS, extra=extra)
         raise DomainException(
-            f"There was an error when trying to summary audio. Tracking_id: {self.tracking_id}"
+            f"There was an error when trying to generate questions. Tracking_id: {self.tracking_id}. Message: {msg}"
         )
