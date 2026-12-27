@@ -67,7 +67,8 @@ class AiOrchestrator:
 
         for i in range(N):
             current_model = (self.current + i) % N
-            model: Agent = self.models[current_model]
+            model: Agent = self.models[3]
+            logger.debug(f"model name {model.get_model_name}")
 
             if self._is_tokens_quantity_allowed(
                 total_tokens,
