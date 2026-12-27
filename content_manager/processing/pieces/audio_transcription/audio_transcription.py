@@ -40,7 +40,7 @@ class AudioTranscription:
         self, audio_path: str, video_id: str, tracking_id: str
     ) -> AudioTranscriptionResponse:
 
-        logger.info("Starting audio transcription flow")
+        logger.info(f"Starting audio transcription flow for video_id: {video_id}")
 
         if not audio_path:
             self._fail(f"The audio_path variable was not informed, so, it is not possible to generate audio transcription")

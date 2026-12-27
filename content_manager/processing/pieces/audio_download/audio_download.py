@@ -29,7 +29,7 @@ class AudioDownload:
         os.makedirs(AUDIO_DOWNLOAD_PATH, exist_ok=True)
 
     def download_audio_from_video_id(self, video_id: str, tracking_id: str | None) -> AudioResponse:
-        logger.info("Starting audio download flow")
+        logger.info(f"Starting audio download flow for video_id: {video_id}")
 
         if self._is_audio_already_generated(video_id):
             audio_path = self._get_audio_path(video_id)

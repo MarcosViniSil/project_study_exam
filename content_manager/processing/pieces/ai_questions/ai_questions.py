@@ -32,7 +32,7 @@ class AiQuestions:
         if not transcription_path:
             self._fail(f"The transcription_path variable was not informed, so, it is not possible to generate audio questions")
 
-        logger.info("Starting audio questions flow")
+        logger.info(f"Starting audio questions flow for video_id: {video_id}")
 
         if self._is_audio_questions_already_generated(video_id):
             questions_path = self._get_audio_questions_path(video_id)
@@ -76,7 +76,7 @@ class AiQuestions:
         )
         already = result['video_questions_count'] > 0
         logger.debug(
-            "Checked if audio summary already generated",
+            "Checked if audio questions already generated",
         )
         return already   
 

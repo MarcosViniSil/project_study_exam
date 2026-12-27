@@ -30,7 +30,7 @@ class AiSummary:
         if not transcription_path:
             self._fail(f"The transcription_path variable was not informed, so, it is not possible to generate audio summary")
 
-        logger.info("Starting audio summary flow")
+        logger.info(f"Starting audio summary flow for video_id: {video_id}")
 
         if self._is_audio_summary_already_generated(video_id):
             summary_path = self._get_audio_summary_path(video_id)
