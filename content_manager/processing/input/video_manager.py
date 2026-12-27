@@ -25,7 +25,7 @@ def read_files(folder_name: str) -> list[str]:
         raise ValueError(f"The folder {folder_name} does not exists")
     files_name:list[str] = []
     for (dirpath, dirnames, filenames) in walk(folder_name):
-        files_name.extend(filenames.sort())
+        files_name.extend(sorted(filenames))
         break
     return files_name
 
