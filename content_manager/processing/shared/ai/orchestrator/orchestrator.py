@@ -41,7 +41,7 @@ class AiOrchestrator:
         rounds_dict = {i: provider for i, provider in enumerate(providers)}
         
         self.models = rounds_dict
-        self.current = 2
+        self.current = random.choice(range(len(self.models)))
 
     def chat_llm(self, system_prompt: str, user_prompt: str) -> Answer:
         try:
@@ -67,8 +67,7 @@ class AiOrchestrator:
 
         for i in range(N):
             current_model = (self.current + i) % N
-            model: Agent = self.models[3]
-            logger.debug(f"model name {model.get_model_name}")
+            model: Agent = self.models[current_model]
 
             if self._is_tokens_quantity_allowed(
                 total_tokens,
