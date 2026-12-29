@@ -44,11 +44,15 @@ def update_video_metadata(csv_path: str,line_number: int, metadata:ProcessingRes
     return csv_path
 
 def get_video_dict(csv_path: str) -> dict:
-    video_id_list = {}
     df = _get_csv_dataframe(csv_path)
-    for i,d in df.iterrows():
-        video_id_list[i] = d['video_id']
-
+    if 'video_id' not in df.columns:
+        raise ValueError(f"CSV {csv_path} does not contain the column 'video_id'")
+    video_id_list = {}
+    for i, d in df.iterrows():
+        vid = d['video_id']
+        if pd.isna(vid) or str(vid).strip() == "":
+            continue 
+        video_id_list[i] = str(vid).strip()
     return video_id_list
 
 def is_csv_already_processed(csv_path: str) -> bool:

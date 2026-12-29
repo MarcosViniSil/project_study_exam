@@ -1,11 +1,19 @@
 from shared.db.database import Database
-
+import math, pandas as pd
 
 def create_video_into_database(videos: dict) -> None:
     db = Database()
     for video_id in videos.values():
-        if video_id is not None:
-            db.execute("INSERT INTO video_study(video_id) VALUES (%s) ON CONFLICT DO NOTHING;", (video_id,))
+        if video_id is None:
+            continue
+        if isinstance(video_id, float) and math.isnan(video_id):
+            continue
+        if pd.isna(video_id):
+            continue
+        vid = str(video_id).strip()
+        if not vid or vid.lower() == 'nan':
+            continue
+        db.execute("INSERT INTO video_study(video_id) VALUES (%s) ON CONFLICT DO NOTHING;", (vid,))
     db.close()
 
 def is_video_already_processed(video_id: str) -> bool:
