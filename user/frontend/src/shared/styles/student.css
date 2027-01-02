@@ -180,10 +180,54 @@
 
 .trail {
   position: sticky;
-  top: 96px;
+  top: 92px;
+  max-height: calc(100vh - 116px);
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
+  background: var(--card);
+  border: 1px solid var(--stone);
+  border-radius: var(--r-card);
+  padding: 20px 16px 16px;
+  overflow: hidden;
+}
+
+.trail__top {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.trail__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--stone) transparent;
+}
+
+.trail__list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.trail__list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.trail__list::-webkit-scrollbar-thumb {
+  background: var(--stone);
+  border-radius: 999px;
+}
+
+.trail__list::-webkit-scrollbar-thumb:hover {
+  background: var(--cloud-medium);
 }
 
 .player--trail-closed { grid-template-columns: minmax(0, 1fr); }
@@ -199,27 +243,142 @@
 }
 
 .trail__week {
-  border-top: 1px solid var(--stone);
-  padding-top: var(--space-16);
+  border: 1px solid var(--stone);
+  border-radius: var(--r-xl);
+  background: var(--canvas);
+  overflow: hidden;
+  transition: border-color 140ms ease, background 140ms ease;
 }
 
-.trail__week:first-of-type { border-top: 0; padding-top: 0; }
+.trail__week.is-current {
+  border-color: var(--cloud-dark);
+}
 
-.trail__week-head {
+.trail__week.is-open {
+  background: var(--card);
+}
+
+.trail__week-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 12px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 140ms ease;
 }
 
-.trail__week-title {
+.trail__week-toggle:hover {
+  background: rgba(20, 20, 19, 0.03);
+}
+
+.trail__week-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.trail__week-eyebrow {
   font-family: var(--sans);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--cloud-dark);
+}
+
+.trail__week-name {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--slate-dark);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trail__week-right {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trail__week-pill {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.trail__week-pill--done {
+  background: var(--oat-warm);
+  color: var(--slate-dark);
+}
+
+.trail__week-pill--current {
+  background: var(--feature);
+  color: var(--slate-dark);
+}
+
+.trail__week-pill--pending {
+  background: var(--card);
+  border: 1px solid var(--stone);
+  color: var(--cloud-dark);
+}
+
+.trail__chevron {
+  color: var(--cloud-dark);
+  transition: transform 160ms ease;
+}
+
+.trail__week.is-open .trail__chevron {
+  transform: rotate(180deg);
+  color: var(--slate-dark);
+}
+
+.trail__week-body {
+  border-top: 1px solid var(--stone);
+  padding: 8px 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.trail__week-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 6px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px dashed var(--stone);
+}
+
+.trail__week-lock-note {
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--cloud-dark);
+  padding: 6px 10px 8px;
+}
+
+.lesson--disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.lesson--disabled:hover {
+  background: transparent;
+  color: var(--slate-medium);
 }
 
 .lesson {
@@ -236,7 +395,7 @@
 }
 
 .lesson:hover {
-  background: var(--card);
+  background: var(--canvas);
   color: var(--slate-dark);
 }
 
@@ -271,10 +430,10 @@
 }
 
 .lesson--current {
-  background: var(--card);
+  background: var(--feature);
   color: var(--slate-dark);
   font-weight: 600;
-  border: 1px solid var(--stone);
+  border: 1px solid var(--oat-warm);
 }
 
 .lesson--current .lesson__index { border-color: var(--slate-dark); }
@@ -1077,7 +1236,7 @@
   .hero__grid { grid-template-columns: 1fr; gap: var(--space-32); }
   .course-grid { grid-template-columns: repeat(2, 1fr); }
   .player { grid-template-columns: 1fr; }
-  .trail { position: static; }
+  .trail { position: static; max-height: 60vh; }
   .auth { grid-template-columns: 1fr; }
   .auth__aside { display: none; }
 }

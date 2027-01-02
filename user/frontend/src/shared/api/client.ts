@@ -3,7 +3,8 @@
  * In dev Vite proxies "/api" to the FastAPI backend (see vite.config.ts).
  * In production set VITE_API_URL to the API origin without trailing slash.
  */
-const RAW_BASE = import.meta.env.VITE_API_URL ?? "/api";
+//const RAW_BASE = import.meta.env.VITE_API_URL ?? "/api";
+const RAW_BASE = "http://192.168.18.150:8001";
 export const API_BASE = RAW_BASE.replace(/\/+$/, "");
 
 export class ApiError extends Error {

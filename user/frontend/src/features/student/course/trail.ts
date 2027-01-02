@@ -1,9 +1,14 @@
 import type { CourseTrail, TrailLesson, Week } from "../../../shared/api/types";
 
+export type WeekStatus = "done" | "current" | "pending";
+
 export interface TrailWeekGroup {
   week: Week;
   items: TrailLesson[];
+  completedCount: number;
   isDone: boolean;
+  isLocked: boolean;
+  status: WeekStatus;
 }
 
 export interface ComputedTrail {
@@ -16,6 +21,7 @@ export interface ComputedTrail {
   nextItem: TrailLesson | null;
   selected: TrailLesson | null;
   visibleGroups: TrailWeekGroup[];
+  allGroups: TrailWeekGroup[];
 }
 
 /** Compute unlocked weeks, progress stats and active lesson from a CourseTrail. */
@@ -64,13 +70,29 @@ export function computeTrail(
   const fallback =
     nextItem ?? completedItems[completedItems.length - 1] ?? items[0] ?? null;
 
-  const visibleGroups: TrailWeekGroup[] = orderedWeeks
-    .filter((week) => visibleWeekIds.has(week.id))
-    .map((week) => ({
+  const allGroups: TrailWeekGroup[] = orderedWeeks.map((week) => {
+    const weekItems = items.filter((item) => item.week.id === week.id);
+    const weekCompletedCount = weekItems.filter((item) =>
+      completedIds.has(item.content.id),
+    ).length;
+    const isDone = weekItems.length > 0 && weekCompletedCount === weekItems.length;
+    const isLocked = !visibleWeekIds.has(week.id);
+    const status: WeekStatus = isDone
+      ? "done"
+      : isLocked
+        ? "pending"
+        : "current";
+    return {
       week,
-      items: visibleItems.filter((item) => item.week.id === week.id),
-      isDone: weekIsDone(week.id),
-    }));
+      items: weekItems,
+      completedCount: weekCompletedCount,
+      isDone,
+      isLocked,
+      status,
+    };
+  });
+
+  const visibleGroups = allGroups.filter((group) => !group.isLocked);
 
   return {
     completedIds,
@@ -84,5 +106,6 @@ export function computeTrail(
     nextItem,
     selected: requested ?? fallback,
     visibleGroups,
+    allGroups,
   };
 }
