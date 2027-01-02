@@ -243,6 +243,7 @@
 }
 
 .trail__week {
+  flex: none;
   border: 1px solid var(--stone);
   border-radius: var(--r-xl);
   background: var(--canvas);
